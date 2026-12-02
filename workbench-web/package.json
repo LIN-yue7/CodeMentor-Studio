@@ -6,7 +6,8 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "build:review": "tsc --noEmit && vite build --config vite.review.config.ts"
   },
   "dependencies": {
     "@codemirror/lang-python": "6.2.1",
