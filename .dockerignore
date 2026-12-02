@@ -1,0 +1,8 @@
+.env
+.env.*
+.git
+.venv
+workbench-web/node_modules
+workbench-web/dist
+data
+**/__pycache__

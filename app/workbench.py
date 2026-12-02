@@ -15,6 +15,10 @@ from fastapi.staticfiles import StaticFiles
 
 from app.api.workbench import router
 from app.api.workbench_projects import router as project_router
+from app.api.project_runs import router as runs_router
+from app.api.project_practice import router as practice_router
+from app.api.project_vision import router as vision_router
+from app.api.project_structure import router as structure_router
 from app.core.config import get_settings
 from app.core.database import dispose_engine, init_db
 from app.core.llm_client import LLMClient, close_llm_clients
@@ -38,7 +42,7 @@ async def lifespan(_app: FastAPI):
 
 
 def create_workbench(*, model: LLMClient | None = None) -> FastAPI:
-    app = FastAPI(title="CodeMentor AI 2.0", docs_url=None, redoc_url=None,
+    app = FastAPI(title="CodeMentor Studio R11", docs_url=None, redoc_url=None,
                   openapi_url=None, lifespan=lifespan)
     app.state.identity = SessionIdentity()
     app.state.tutor = Tutor(model, live=os.getenv("CODEMENTOR_AI_MODE") == "live")
@@ -61,6 +65,10 @@ def create_workbench(*, model: LLMClient | None = None) -> FastAPI:
 
     app.include_router(router)
     app.include_router(project_router)
+    app.include_router(runs_router)
+    app.include_router(practice_router)
+    app.include_router(vision_router)
+    app.include_router(structure_router)
 
     @app.api_route("/api/{unmatched:path}", methods=["GET", "POST", "PUT", "PATCH", "DELETE", "HEAD"])
     async def no_legacy_api(unmatched: str):

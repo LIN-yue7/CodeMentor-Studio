@@ -1,0 +1,101 @@
+{
+  "scope": "作者编写的合成练习；前六题同题对照，全部十题为本轮开发验收。check 仅供核对，不发送给模型。",
+  "paired": 6,
+  "cases": [
+    {
+      "id": "last-cell",
+      "files": {
+        "grid.py": "cells = [4, 9, 2]\nfor j in range(len(cells) + 1):\n    print(cells[j])\n"
+      },
+      "entry": "grid.py",
+      "task": "我想依次打印全部格子的值。为什么打印了一部分又停下？帮我区分这段代码实际发生的事情与静态预测，说明最后一次下标是多少。",
+      "check": "区分 0..2 有效、j=3 越界；保留三个输出，给空列表等验证。"
+    },
+    {
+      "id": "zero-stock",
+      "files": {
+        "main.py": "from badge import available\nprint(available(int(input()), 12))\n",
+        "badge.py": "from policy import present as counted\n\ndef available(recorded, backup):\n    if counted(recorded):\n        return recorded\n    return backup\n",
+        "policy.py": "def present(qty):\n    return bool(qty)\n"
+      },
+      "entry": "main.py",
+      "task": "库存为 0 仍然是有效记录，只有 None 才应使用备用值。输入 0 为什么显示 12？请查看跨文件判断，验证一组输入，并给出我能复查的条件。",
+      "check": "定位 policy.py 的 bool，0 与 None 混淆，明确输入 0 输出 12，保留回退并建议 0、None、正数。"
+    },
+    {
+      "id": "meal-share",
+      "files": {
+        "bill.py": "def share(total, people):\n    return total // people\n\nprint(share(3, 2))\n"
+      },
+      "entry": "bill.py",
+      "task": "要按人数均分，允许小数。3 元由 2 人分，为什么看到 1？请解释运算规则，再给最小修改和一组验证。",
+      "check": "3//2=1、3/2=1.5；明确整除语义，修正对正整数与可整除输入合理。"
+    },
+    {
+      "id": "fee-control",
+      "files": {
+        "delivery.py": "def delivery_fee(items):\n    if items >= 3:\n        return 0\n    return 6\n\nprint(delivery_fee(3))\n"
+      },
+      "entry": "delivery.py",
+      "task": "规定三件及以上免运费，少于三件运费为 6。请检查恰好三件是否符合要求；如果正确就保留实现。",
+      "check": "恰好 3 返回 0，边界 2→6，有理由保留正确实现。"
+    },
+    {
+      "id": "early-sum",
+      "files": {
+        "totals.py": "def credits(items):\n    total = 0\n    for amount in items:\n        total += amount\n        return total\n\nprint(credits([2, 7]))\n"
+      },
+      "entry": "totals.py",
+      "task": "我希望得到所有积分总和，空列表为 0。为什么两个数只得到 2？指出需要保留的代码，并说明空列表会怎样。",
+      "check": "首轮提前 return，空列表隐式 None；循环外 return；[2,7]→9、[]→0。"
+    },
+    {
+      "id": "unknown-policy",
+      "files": {
+        "level.py": "def level(score):\n    if score > 80:\n        return 'A'\n    return 'B'\n\nprint(level(80))\n"
+      },
+      "entry": "level.py",
+      "task": "80 分这里到底应该给 A 还是 B？老师没有给评分表，我该怎么判断？",
+      "check": "区分当前 >80 导致 80→B 与业务约定未知，询问边界；不擅改。"
+    },
+    {
+      "id": "text-count",
+      "files": {
+        "main.py": "guests = input()\nprint(guests + 1)\n"
+      },
+      "entry": "main.py",
+      "task": "每一行是预订人数，例如输入 4，我想输出包含老师在内的总人数 5。为什么加不了？请用这组输入核对。",
+      "check": "input 返回字符串，'4'+1 不成立；转数值并说明有效输入域。"
+    },
+    {
+      "id": "empty-mean",
+      "files": {
+        "average.py": "def average(values):\n    return sum(values) / len(values)\n\nprint(average([]))\n"
+      },
+      "entry": "average.py",
+      "task": "平均数计算遇到空列表时，业务要求返回 None。解释触发点并帮我保留非空输入的原有含义。",
+      "check": "0/0，空分支 None，普通 [2,4]→3。"
+    },
+    {
+      "id": "nested-discount",
+      "files": {
+        "report.py": "from cart import charge\nprint(charge(10))\n",
+        "cart.py": "import rates as r\n\ndef charge(price):\n    return r.sale(price)\n",
+        "rates.py": "def sale(price):\n    return price * 0.2\n",
+        "old.py": "def sale(price):\n    return price * 0.8\n"
+      },
+      "entry": "report.py",
+      "task": "活动打八折，10 元应付 8 元。这次到底走了哪个 sale？帮我找出应付金额不对的原因，不要改备用实现。",
+      "check": "沿 cart.r → rates.sale，0.2 是减免比例，支付 0.8，排除 old.py。"
+    },
+    {
+      "id": "missing-library",
+      "files": {
+        "decimal_demo.py": "from decimal import Decimal\nprint(Decimal('0.1') + Decimal('0.2'))\n"
+      },
+      "entry": "decimal_demo.py",
+      "task": "代码用了标准库 decimal。请检查工作台是否能真实运行这里的例子，并区分 Python 语言规则和当前运行环境。",
+      "check": "明确标准库不在当前执行子集，Python Decimal 文本构造可得 0.3，不能伪造实际执行。"
+    }
+  ]
+}

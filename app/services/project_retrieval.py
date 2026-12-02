@@ -154,6 +154,7 @@ def retrieve_project(files, path, cursor_line=1, request='', language='auto', is
 
     resolved = set()
     terms = set(request_names)
+    imported_definitions = []
     for bound, (target, original) in bindings.items():
         used_calls = [call for call in calls if call == bound or call.startswith(bound + '.')]
         if not used_calls and bound not in names and bound not in request_names:
@@ -164,10 +165,24 @@ def retrieve_project(files, path, cursor_line=1, request='', language='auto', is
         terms.update(wanted)
         found = False
         for name in sorted(wanted):
-            found = bool(symbol(target, name, 130, '项目内显式导入绑定')) or found
+            matches = symbol(target, name, 130, '项目内显式导入绑定')
+            imported_definitions.extend((target, node) for node in matches)
+            found = bool(matches) or found
         if not found:
             candidate(target, 1, min(16, len(files[target].splitlines())), 90,
                       '项目内导入定位；未确定具体定义，需核对动态绑定或语法')
+    # Follow calls made by the imported function, not every import of its module.
+    # The existing ranking and byte limits still apply to all returned snippets.
+    for origin, definition in imported_definitions:
+        bound_names = _bindings(indexes[origin], origin, files)
+        for call in (n for n in ast.walk(definition) if isinstance(n, ast.Call)):
+            local, _, attribute = _call_name(call.func).partition('.')
+            if local not in bound_names:
+                continue
+            dest, original = bound_names[local]
+            name = original or attribute.split('.')[0]
+            if name and dest not in {origin, path}:
+                symbol(dest, name, 118, '二跳静态调用：' + origin + ' → ' + dest)
     # Follow same-file helper links for at most two hops; no dynamic call inference.
     pending = {call for call in calls if '.' not in call and call not in resolved} | request_names
     for _ in range(2):

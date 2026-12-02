@@ -1,0 +1,471 @@
+{
+  "scope": "检索消融，按人工指定相关卡片 ID 计算；同域开发样本，未测真实模型答复质量或学生学习效果。",
+  "metrics": {
+    "all": {
+      "off": {
+        "n": 16,
+        "hits_at_3": 0,
+        "mean_recall_at_3": 0.0,
+        "mrr_at_3": 0.0
+      },
+      "bm25": {
+        "n": 16,
+        "hits_at_3": 15,
+        "mean_recall_at_3": 0.9062,
+        "mrr_at_3": 0.8333
+      },
+      "bm25_ast": {
+        "n": 16,
+        "hits_at_3": 16,
+        "mean_recall_at_3": 1.0,
+        "mrr_at_3": 0.8958
+      },
+      "bm25_ast_vector_rrf": {
+        "n": 16,
+        "hits_at_3": 16,
+        "mean_recall_at_3": 1.0,
+        "mrr_at_3": 0.8542
+      }
+    },
+    "original_four": {
+      "off": {
+        "n": 4,
+        "hits_at_3": 0,
+        "mean_recall_at_3": 0.0,
+        "mrr_at_3": 0.0
+      },
+      "bm25": {
+        "n": 4,
+        "hits_at_3": 3,
+        "mean_recall_at_3": 0.625,
+        "mrr_at_3": 0.75
+      },
+      "bm25_ast": {
+        "n": 4,
+        "hits_at_3": 4,
+        "mean_recall_at_3": 1.0,
+        "mrr_at_3": 1.0
+      },
+      "bm25_ast_vector_rrf": {
+        "n": 4,
+        "hits_at_3": 4,
+        "mean_recall_at_3": 1.0,
+        "mrr_at_3": 1.0
+      }
+    },
+    "extra_twelve": {
+      "off": {
+        "n": 12,
+        "hits_at_3": 0,
+        "mean_recall_at_3": 0.0,
+        "mrr_at_3": 0.0
+      },
+      "bm25": {
+        "n": 12,
+        "hits_at_3": 12,
+        "mean_recall_at_3": 1.0,
+        "mrr_at_3": 0.8611
+      },
+      "bm25_ast": {
+        "n": 12,
+        "hits_at_3": 12,
+        "mean_recall_at_3": 1.0,
+        "mrr_at_3": 0.8611
+      },
+      "bm25_ast_vector_rrf": {
+        "n": 12,
+        "hits_at_3": 12,
+        "mean_recall_at_3": 1.0,
+        "mrr_at_3": 0.8056
+      }
+    }
+  },
+  "cases": [
+    {
+      "case": "roster-two-visits",
+      "gold": [
+        "py-101"
+      ],
+      "top3": {
+        "off": [],
+        "bm25": [
+          "py-101",
+          "py-146",
+          "py-105"
+        ],
+        "bm25_ast": [
+          "py-101",
+          "py-146",
+          "py-105"
+        ],
+        "bm25_ast_vector_rrf": [
+          "py-101",
+          "py-146",
+          "py-105"
+        ]
+      }
+    },
+    {
+      "case": "relay-trays",
+      "gold": [
+        "py-023"
+      ],
+      "top3": {
+        "off": [],
+        "bm25": [
+          "py-009",
+          "py-146",
+          "py-124"
+        ],
+        "bm25_ast": [
+          "py-023",
+          "py-009",
+          "py-146"
+        ],
+        "bm25_ast_vector_rrf": [
+          "py-023",
+          "py-009",
+          "py-146"
+        ]
+      }
+    },
+    {
+      "case": "meter-two-reads",
+      "gold": [
+        "py-102"
+      ],
+      "top3": {
+        "off": [],
+        "bm25": [
+          "py-102",
+          "py-146",
+          "py-141"
+        ],
+        "bm25_ast": [
+          "py-102",
+          "py-146",
+          "py-141"
+        ],
+        "bm25_ast_vector_rrf": [
+          "py-102",
+          "py-146",
+          "py-141"
+        ]
+      }
+    },
+    {
+      "case": "three-station-names",
+      "gold": [
+        "py-055",
+        "py-056"
+      ],
+      "top3": {
+        "off": [],
+        "bm25": [
+          "py-055",
+          "py-070",
+          "py-103"
+        ],
+        "bm25_ast": [
+          "py-056",
+          "py-055",
+          "py-070"
+        ],
+        "bm25_ast_vector_rrf": [
+          "py-056",
+          "py-055",
+          "py-070"
+        ]
+      }
+    },
+    {
+      "case": "nan",
+      "gold": [
+        "py-089"
+      ],
+      "top3": {
+        "off": [],
+        "bm25": [
+          "py-089",
+          "py-104",
+          "py-088"
+        ],
+        "bm25_ast": [
+          "py-089",
+          "py-104",
+          "py-088"
+        ],
+        "bm25_ast_vector_rrf": [
+          "py-089",
+          "py-104",
+          "py-088"
+        ]
+      }
+    },
+    {
+      "case": "tabs",
+      "gold": [
+        "py-070"
+      ],
+      "top3": {
+        "off": [],
+        "bm25": [
+          "py-070",
+          "py-097",
+          "py-147"
+        ],
+        "bm25_ast": [
+          "py-070",
+          "py-097",
+          "py-147"
+        ],
+        "bm25_ast_vector_rrf": [
+          "py-070",
+          "py-097",
+          "py-147"
+        ]
+      }
+    },
+    {
+      "case": "reversed",
+      "gold": [
+        "py-144"
+      ],
+      "top3": {
+        "off": [],
+        "bm25": [
+          "py-102",
+          "py-144",
+          "py-094"
+        ],
+        "bm25_ast": [
+          "py-102",
+          "py-144",
+          "py-094"
+        ],
+        "bm25_ast_vector_rrf": [
+          "py-102",
+          "py-144",
+          "py-094"
+        ]
+      }
+    },
+    {
+      "case": "unicode-digit",
+      "gold": [
+        "py-065"
+      ],
+      "top3": {
+        "off": [],
+        "bm25": [
+          "py-065",
+          "py-140",
+          "py-123"
+        ],
+        "bm25_ast": [
+          "py-065",
+          "py-140",
+          "py-123"
+        ],
+        "bm25_ast_vector_rrf": [
+          "py-065",
+          "py-140",
+          "py-077"
+        ]
+      }
+    },
+    {
+      "case": "raw-copy",
+      "gold": [
+        "py-024",
+        "py-159"
+      ],
+      "top3": {
+        "off": [],
+        "bm25": [
+          "py-159",
+          "py-110",
+          "py-024"
+        ],
+        "bm25_ast": [
+          "py-159",
+          "py-110",
+          "py-024"
+        ],
+        "bm25_ast_vector_rrf": [
+          "py-110",
+          "py-159",
+          "py-024"
+        ]
+      }
+    },
+    {
+      "case": "empty-all",
+      "gold": [
+        "py-135"
+      ],
+      "top3": {
+        "off": [],
+        "bm25": [
+          "py-135",
+          "py-134",
+          "py-136"
+        ],
+        "bm25_ast": [
+          "py-135",
+          "py-134",
+          "py-136"
+        ],
+        "bm25_ast_vector_rrf": [
+          "py-135",
+          "py-134",
+          "py-104"
+        ]
+      }
+    },
+    {
+      "case": "empty-lookup",
+      "gold": [
+        "py-032"
+      ],
+      "top3": {
+        "off": [],
+        "bm25": [
+          "py-033",
+          "py-032",
+          "py-110"
+        ],
+        "bm25_ast": [
+          "py-033",
+          "py-032",
+          "py-110"
+        ],
+        "bm25_ast_vector_rrf": [
+          "py-033",
+          "py-110",
+          "py-032"
+        ]
+      }
+    },
+    {
+      "case": "mixed-truth",
+      "gold": [
+        "py-026"
+      ],
+      "top3": {
+        "off": [],
+        "bm25": [
+          "py-026",
+          "py-044",
+          "py-031"
+        ],
+        "bm25_ast": [
+          "py-026",
+          "py-044",
+          "py-031"
+        ],
+        "bm25_ast_vector_rrf": [
+          "py-026",
+          "py-044",
+          "py-031"
+        ]
+      }
+    },
+    {
+      "case": "identity",
+      "gold": [
+        "py-103"
+      ],
+      "top3": {
+        "off": [],
+        "bm25": [
+          "py-103",
+          "py-111",
+          "py-038"
+        ],
+        "bm25_ast": [
+          "py-103",
+          "py-111",
+          "py-038"
+        ],
+        "bm25_ast_vector_rrf": [
+          "py-103",
+          "py-038",
+          "py-111"
+        ]
+      }
+    },
+    {
+      "case": "ignore-suffix",
+      "gold": [
+        "py-054"
+      ],
+      "top3": {
+        "off": [],
+        "bm25": [
+          "py-054",
+          "py-120",
+          "py-148"
+        ],
+        "bm25_ast": [
+          "py-054",
+          "py-120",
+          "py-148"
+        ],
+        "bm25_ast_vector_rrf": [
+          "py-054",
+          "py-120",
+          "py-148"
+        ]
+      }
+    },
+    {
+      "case": "shortest",
+      "gold": [
+        "py-132"
+      ],
+      "top3": {
+        "off": [],
+        "bm25": [
+          "py-132",
+          "py-102",
+          "py-140"
+        ],
+        "bm25_ast": [
+          "py-132",
+          "py-102",
+          "py-140"
+        ],
+        "bm25_ast_vector_rrf": [
+          "py-132",
+          "py-102",
+          "py-140"
+        ]
+      }
+    },
+    {
+      "case": "empty-head",
+      "gold": [
+        "py-021"
+      ],
+      "top3": {
+        "off": [],
+        "bm25": [
+          "py-002",
+          "py-001",
+          "py-021"
+        ],
+        "bm25_ast": [
+          "py-002",
+          "py-001",
+          "py-021"
+        ],
+        "bm25_ast_vector_rrf": [
+          "py-002",
+          "py-001",
+          "py-021"
+        ]
+      }
+    }
+  ]
+}

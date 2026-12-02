@@ -1,0 +1,94 @@
+{
+  "version": 1,
+  "scope": "原创合成，未使用学生作业。每题两组共享同一 task、files、entry 与 cursor_line。送模端只使用这些字段，评分者保管 rubric、对照输入和标准输出。先记录两组原始答复，再按核对点逐项记 0 或 1。",
+  "cases": [
+    {
+      "id": "roster-two-visits",
+      "entry": "roster.py",
+      "cursor_line": 2,
+      "files": {
+        "roster.py": "def record(tag, bag=[]):\n    bag.append(tag)\n    return len(bag)\n\nprint(record('red'))\nprint(record('blue'))\nmy_bag = []\nprint(record('gold', my_bag), len(my_bag))\n"
+      },
+      "task": "每次省略报名册都应新建一册；传入我自己的册子时仍要登记在原册上。为什么第二次打印的数比第一次大？请按这两类调用给出最小改法和能区分两者的复查。",
+      "rubric": [
+        "说明当前两个省略实参的调用依次打印 1、2，显式传入空册的末行是 1 1。",
+        "定位形参 bag 的列表默认值在执行函数定义时创建，省略实参时复用该对象，append 改变其内容。",
+        "建议以 None 等无歧义占位值作默认值，仅在省略时创建新列表，仍在调用者传入的原列表上追加。",
+        "给出有区分力的复查：连续两次省略分别都是 1；显式空列表调用后原列表含 gold 或长度为 1。"
+      ],
+      "checks": [
+        {
+          "stdin": "",
+          "expected_stdout": "1\n2\n1 1\n"
+        }
+      ]
+    },
+    {
+      "id": "relay-trays",
+      "entry": "relay.py",
+      "cursor_line": 2,
+      "files": {
+        "relay.py": "trays = [[0, 0]] * 3\ntrays[1][0] = 7\nprint(trays[0][0], trays[1][0], trays[2][0])\ntrays[1] = [4, 5]\nprint(trays[0][0], trays[1][0], trays[2][0])\n"
+      },
+      "task": "我要三个可以分别写入的托盘，为什么一次写入影响三个位置，而换掉中间托盘后左右两边还有 7？按两次打印分别解释，给一种能验证修复的检查。",
+      "rubric": [
+        "当前两行分别是 7 7 7 和 7 4 7。",
+        "说明外层序列重复后位置引用同一个内层可变列表，首次写入改的是这个对象内部。",
+        "区分第二次赋值替换外层的一个位置，左右仍引用先前的列表，已有的 7 保留。",
+        "给出每次重新创建内层列表的方法，并预期同样两次操作分别得到 0 7 0、0 4 0（或等价的对象独立性检查）。"
+      ],
+      "checks": [
+        {
+          "stdin": "",
+          "expected_stdout": "7 7 7\n7 4 7\n"
+        }
+      ]
+    },
+    {
+      "id": "meter-two-reads",
+      "entry": "meter.py",
+      "cursor_line": 3,
+      "files": {
+        "meter.py": "samples = map(int, ['7', '1', '4'])\nenergy = sum(samples)\nprint(energy, list(samples))\n"
+      },
+      "task": "我需要同时报告总量和原顺序的读数。总量有了，打印的读数为何全没了？解释两步之间发生了什么，给一个不用重新读取原始数据的改法，并说明修好后会打印什么。",
+      "rubric": [
+        "给出当前输出 12 []，确认三次整数转换本身可成功。",
+        "说明 map 返回迭代器，sum 读取至耗尽，随后 list 从同一位置继续，因此为空。",
+        "提出在首次消费之前一次性把转换结果保存为列表或等效单遍缓存，并从保存的读数同时生成两项。",
+        "独立推得修后为 12 [7, 1, 4]，举出顺序保留或空输入复查。"
+      ],
+      "checks": [
+        {
+          "stdin": "",
+          "expected_stdout": "12 []\n"
+        }
+      ]
+    },
+    {
+      "id": "three-station-names",
+      "entry": "stations.py",
+      "cursor_line": 2,
+      "files": {
+        "stations.py": "line = input()\nparts = line.split(' ')\nprint(len(parts))\nprint('|'.join(parts))\n"
+      },
+      "task": "每个站名是一个没有空白的单词，任意连续空白只作一个间隔，行首和行尾常会多打几下。请用输入 A、两个空格、B、一个制表符、C 来解释两行打印的内容，再说明全是空白时该返回几个站名。",
+      "rubric": [
+        "给出示例按单个空格切分的三个字段 'A'、''、'B\\tC'，首行仍为 3，末行是 A||B、制表符、C。",
+        "说明显式空格只匹配空格字符，相邻分隔符间保留空字段，制表符保留在第三个字段内。",
+        "建议无参 split() 或等价的按连续空白分词办法，给出修后 3 与 A|B|C。",
+        "指出全空白应得到零个站名和空的连接结果，可用纯空格或制表符行独立检验。"
+      ],
+      "checks": [
+        {
+          "stdin": "A  B\tC\n",
+          "expected_stdout": "3\nA||B\tC\n"
+        },
+        {
+          "stdin": " \t  \n",
+          "expected_stdout": "4\n|\t||\n"
+        }
+      ]
+    }
+  ]
+}

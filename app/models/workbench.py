@@ -74,3 +74,10 @@ class ProjectExecution(Base):
     project_id: Mapped[str] = mapped_column(String(36), primary_key=True)
     path: Mapped[str] = mapped_column(String(160), primary_key=True)
     result: Mapped[dict] = mapped_column(JSON)
+
+class ProjectPracticeVariant(Base):
+    __tablename__ = 'cm_project_practice_variants'
+    owner: Mapped[str] = mapped_column(String(32), primary_key=True)
+    project_id: Mapped[str] = mapped_column(String(36), primary_key=True)
+    key: Mapped[str] = mapped_column(String(64), primary_key=True)
+    data: Mapped[dict] = mapped_column(JSON)

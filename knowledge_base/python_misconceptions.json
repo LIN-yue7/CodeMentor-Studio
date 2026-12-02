@@ -1,0 +1,1294 @@
+[
+  {
+    "id": "py-001",
+    "topic": "序列下标越界 IndexError",
+    "example": "[4, 5][2]",
+    "note": "长度为 n 的序列最后一个非负下标是 n−1；取到 n 时抛出 IndexError。",
+    "source": "https://docs.python.org/3.13/library/stdtypes.html#common-sequence-operations",
+    "tags": []
+  },
+  {
+    "id": "py-002",
+    "topic": "负下标的起点",
+    "example": "[4, 5][-1]",
+    "note": "负下标从末尾逆数，−1 指向最后一个元素。",
+    "source": "https://docs.python.org/3.13/library/stdtypes.html#common-sequence-operations",
+    "tags": []
+  },
+  {
+    "id": "py-003",
+    "topic": "空序列负下标",
+    "example": "[][-1]",
+    "note": "空列表没有末尾元素，负下标也会越界。",
+    "source": "https://docs.python.org/3.13/library/stdtypes.html#common-sequence-operations",
+    "tags": []
+  },
+  {
+    "id": "py-004",
+    "topic": "切片终点",
+    "example": "[1, 2, 3][0:2]",
+    "note": "半开区间包含起点并排除终点。",
+    "source": "https://docs.python.org/3.13/library/stdtypes.html#common-sequence-operations",
+    "tags": []
+  },
+  {
+    "id": "py-005",
+    "topic": "切片越界截断",
+    "example": "[4, 5][:100]",
+    "note": "切片把超出长度的端点裁到边界。",
+    "source": "https://docs.python.org/3.13/library/stdtypes.html#common-sequence-operations",
+    "tags": []
+  },
+  {
+    "id": "py-006",
+    "topic": "切片零步长",
+    "example": "[1, 2][::0]",
+    "note": "步长决定索引推进方向，零步长会触发 ValueError。",
+    "source": "https://docs.python.org/3.13/library/stdtypes.html#common-sequence-operations",
+    "tags": []
+  },
+  {
+    "id": "py-007",
+    "topic": "逆序切片省略端点",
+    "example": "'abc'[::-1]",
+    "note": "负步长时省略的端点会随方向调整。",
+    "source": "https://docs.python.org/3.13/library/stdtypes.html#common-sequence-operations",
+    "tags": []
+  },
+  {
+    "id": "py-008",
+    "topic": "负步长区间为空",
+    "example": "'abc'[0:2:-1]",
+    "note": "起点小于终点时负步长无法推进到终点。",
+    "source": "https://docs.python.org/3.13/library/stdtypes.html#common-sequence-operations",
+    "tags": []
+  },
+  {
+    "id": "py-009",
+    "topic": "步长抽样",
+    "example": "'abcdef'[1::2]",
+    "note": "从索引 1 开始每隔两个位置取一次。",
+    "source": "https://docs.python.org/3.13/library/stdtypes.html#common-sequence-operations",
+    "tags": []
+  },
+  {
+    "id": "py-010",
+    "topic": "单元素元组",
+    "example": "type((2)).__name__",
+    "note": "括号只改变分组，单元素元组必须带逗号。",
+    "source": "https://docs.python.org/3.13/library/stdtypes.html#tuples",
+    "tags": []
+  },
+  {
+    "id": "py-011",
+    "topic": "元组拆包",
+    "example": "(lambda a,b:a+b)(*(1,))",
+    "note": "拆包提供的实参个数仍须满足形参要求。",
+    "source": "https://docs.python.org/3.13/reference/expressions.html#calls",
+    "tags": []
+  },
+  {
+    "id": "py-012",
+    "topic": "元组不可变",
+    "example": "tuple([2, 3]) + (4,)",
+    "note": "拼接返回新元组。",
+    "source": "https://docs.python.org/3.13/library/stdtypes.html#tuples",
+    "tags": []
+  },
+  {
+    "id": "py-013",
+    "topic": "列表拼接元素类型",
+    "example": "[1] + 2",
+    "note": "加号要求另一侧也是列表；追加单个元素可用 append。",
+    "source": "https://docs.python.org/3.13/library/stdtypes.html#mutable-sequence-types",
+    "tags": []
+  },
+  {
+    "id": "py-014",
+    "topic": "append 与 extend",
+    "example": "(lambda a:(a.append([2,3]),a))([1])",
+    "note": "append 把整个对象作为一个元素并返回 None。",
+    "source": "https://docs.python.org/3.13/library/stdtypes.html#mutable-sequence-types",
+    "tags": []
+  },
+  {
+    "id": "py-015",
+    "topic": "extend 字符串",
+    "example": "(lambda a:(a.extend('ab'),a))([])",
+    "note": "extend 遍历实参；字符串会拆成单字符。",
+    "source": "https://docs.python.org/3.13/library/stdtypes.html#mutable-sequence-types",
+    "tags": []
+  },
+  {
+    "id": "py-016",
+    "topic": "列表排序返回 None",
+    "example": "(lambda a:(a.sort(),a))([3,1])",
+    "note": "sort 在原列表上排序，返回值是 None。",
+    "source": "https://docs.python.org/3.13/library/stdtypes.html#mutable-sequence-types",
+    "tags": []
+  },
+  {
+    "id": "py-017",
+    "topic": "列表 reverse 原地修改",
+    "example": "(lambda a:(a.reverse(),a))([1,2])",
+    "note": "reverse 修改原序列且返回 None。",
+    "source": "https://docs.python.org/3.13/library/stdtypes.html#mutable-sequence-types",
+    "tags": []
+  },
+  {
+    "id": "py-018",
+    "topic": "remove 删除首项",
+    "example": "(lambda a:(a.remove(2),a))([2,1,2])",
+    "note": "remove 按值只删除第一次匹配的项。",
+    "source": "https://docs.python.org/3.13/library/stdtypes.html#mutable-sequence-types",
+    "tags": []
+  },
+  {
+    "id": "py-019",
+    "topic": "remove 未找到值",
+    "example": "[1,2].remove(3)",
+    "note": "没有等值元素时 remove 抛出 ValueError。",
+    "source": "https://docs.python.org/3.13/library/stdtypes.html#mutable-sequence-types",
+    "tags": []
+  },
+  {
+    "id": "py-020",
+    "topic": "pop 按下标",
+    "example": "[10,20].pop(0)",
+    "note": "pop 接收位置并返回被删除元素。",
+    "source": "https://docs.python.org/3.13/library/stdtypes.html#mutable-sequence-types",
+    "tags": []
+  },
+  {
+    "id": "py-021",
+    "topic": "pop 空列表",
+    "example": "[].pop()",
+    "note": "默认从末尾弹出；空栈没有可弹出的元素。",
+    "source": "https://docs.python.org/3.13/library/stdtypes.html#mutable-sequence-types",
+    "tags": []
+  },
+  {
+    "id": "py-022",
+    "topic": "index 未命中",
+    "example": "[2,4].index(3)",
+    "note": "index 找不到元素会抛出 ValueError。",
+    "source": "https://docs.python.org/3.13/library/stdtypes.html#mutable-sequence-types",
+    "tags": []
+  },
+  {
+    "id": "py-023",
+    "topic": "列表重复与别名",
+    "example": "(lambda a:(a[0].append(7),a))([[]]*2)",
+    "note": "重复容器复制的是引用；两行实际共享内层列表。",
+    "source": "https://docs.python.org/3.13/library/stdtypes.html#common-sequence-operations",
+    "tags": [
+      "repeated_container"
+    ]
+  },
+  {
+    "id": "py-024",
+    "topic": "浅复制嵌套列表",
+    "example": "(lambda a:a.copy()[0] is a[0])([[]])",
+    "note": "copy 只复制最外层容器，子对象仍是同一对象。",
+    "source": "https://docs.python.org/3.13/library/stdtypes.html#mutable-sequence-types",
+    "tags": []
+  },
+  {
+    "id": "py-025",
+    "topic": "空列表为假",
+    "example": "bool([])",
+    "note": "容器长度为零时真值为假。",
+    "source": "https://docs.python.org/3.13/library/stdtypes.html#truth-value-testing",
+    "tags": []
+  },
+  {
+    "id": "py-026",
+    "topic": "缺失值与数值零",
+    "example": "0 or 99",
+    "note": "or 根据真值选择，合法的零也会被替换；用 is None 区分缺失。",
+    "source": "https://docs.python.org/3.13/library/stdtypes.html#truth-value-testing",
+    "tags": []
+  },
+  {
+    "id": "py-027",
+    "topic": "逻辑与返回操作数",
+    "example": "2 and 3",
+    "note": "and 返回决定结果的操作数，可以不是布尔值。",
+    "source": "https://docs.python.org/3.13/library/stdtypes.html#boolean-operations-and-or-not",
+    "tags": []
+  },
+  {
+    "id": "py-028",
+    "topic": "短路跳过表达式",
+    "example": "False and 1/0",
+    "note": "左侧为假时不会求右侧。",
+    "source": "https://docs.python.org/3.13/library/stdtypes.html#boolean-operations-and-or-not",
+    "tags": []
+  },
+  {
+    "id": "py-029",
+    "topic": "布尔值参与算术",
+    "example": "True + True",
+    "note": "bool 是 int 的子类；算术上下文把 True 作为 1。",
+    "source": "https://docs.python.org/3.13/library/stdtypes.html#boolean-type-bool",
+    "tags": []
+  },
+  {
+    "id": "py-030",
+    "topic": "字典默认按键查找",
+    "example": "2 in {'a':2}",
+    "note": "字典成员判断遍历键；检查值要用 values。",
+    "source": "https://docs.python.org/3.13/library/stdtypes.html#mapping-types-dict",
+    "tags": []
+  },
+  {
+    "id": "py-031",
+    "topic": "字典缺键 KeyError",
+    "example": "{}['x']",
+    "note": "方括号查询缺失的键时触发 KeyError。",
+    "source": "https://docs.python.org/3.13/library/stdtypes.html#mapping-types-dict",
+    "tags": []
+  },
+  {
+    "id": "py-032",
+    "topic": "get 与空值",
+    "example": "{'x':None}.get('x',4)",
+    "note": "默认值只用于缺键；已有键映射到 None 时仍返回 None。",
+    "source": "https://docs.python.org/3.13/library/stdtypes.html#mapping-types-dict",
+    "tags": []
+  },
+  {
+    "id": "py-033",
+    "topic": "get 不插入键",
+    "example": "(lambda d:(d.get('x',0),d))({})",
+    "note": "get 读取默认值时不会创建键。",
+    "source": "https://docs.python.org/3.13/library/stdtypes.html#mapping-types-dict",
+    "tags": []
+  },
+  {
+    "id": "py-034",
+    "topic": "setdefault 保留已有值",
+    "example": "{'x':3}.setdefault('x',9)",
+    "note": "已有键的值原样返回；仅缺键时插入默认值。",
+    "source": "https://docs.python.org/3.13/library/stdtypes.html#mapping-types-dict",
+    "tags": []
+  },
+  {
+    "id": "py-035",
+    "topic": "fromkeys 可变共享",
+    "example": "(lambda d:d['a'] is d['b'])(dict.fromkeys('ab',[]))",
+    "note": "每个键绑定同一个默认对象；独立列表需要逐键创建。",
+    "source": "https://docs.python.org/3.13/library/stdtypes.html#mapping-types-dict",
+    "tags": []
+  },
+  {
+    "id": "py-036",
+    "topic": "字典覆盖重复键",
+    "example": "dict([('a',1),('a',2)])",
+    "note": "后面的相同键覆盖先前的值。",
+    "source": "https://docs.python.org/3.13/library/stdtypes.html#mapping-types-dict",
+    "tags": []
+  },
+  {
+    "id": "py-037",
+    "topic": "字典 update 的返回值",
+    "example": "(lambda d:(d.update(x=1),d))({})",
+    "note": "update 原地更新并返回 None。",
+    "source": "https://docs.python.org/3.13/library/stdtypes.html#mapping-types-dict",
+    "tags": []
+  },
+  {
+    "id": "py-038",
+    "topic": "字典视图动态变化",
+    "example": "(lambda d:(lambda v:(d.update(y=2),list(v)))(d.keys()))({'x':1})",
+    "note": "keys 返回动态视图，会反映之后的字典修改。",
+    "source": "https://docs.python.org/3.13/library/stdtypes.html#mapping-types-dict",
+    "tags": []
+  },
+  {
+    "id": "py-039",
+    "topic": "字典 pop 默认值",
+    "example": "{}.pop('missing',3)",
+    "note": "指定默认值可以处理缺键；省略它时抛出 KeyError。",
+    "source": "https://docs.python.org/3.13/library/stdtypes.html#mapping-types-dict",
+    "tags": []
+  },
+  {
+    "id": "py-040",
+    "topic": "字典真值键碰撞",
+    "example": "len({True:'a',1:'b'})",
+    "note": "True 和 1 的哈希与相等比较一致，会表示同一个键。",
+    "source": "https://docs.python.org/3.13/library/stdtypes.html#mapping-types-dict",
+    "tags": []
+  },
+  {
+    "id": "py-041",
+    "topic": "字典列表键不可哈希",
+    "example": "dict([([1],3)])",
+    "note": "键在作为字典键期间必须可哈希；列表不可哈希。",
+    "source": "https://docs.python.org/3.13/library/stdtypes.html#mapping-types-dict",
+    "tags": []
+  },
+  {
+    "id": "py-042",
+    "topic": "集合空字面量",
+    "example": "type({}).__name__",
+    "note": "空花括号创建字典，空集合用 set()。",
+    "source": "https://docs.python.org/3.13/library/stdtypes.html#set-types-set-frozenset",
+    "tags": []
+  },
+  {
+    "id": "py-043",
+    "topic": "集合去重",
+    "example": "len(set('abba'))",
+    "note": "集合仅保留不同元素，重复字符被合并。",
+    "source": "https://docs.python.org/3.13/library/stdtypes.html#set-types-set-frozenset",
+    "tags": []
+  },
+  {
+    "id": "py-044",
+    "topic": "集合 discard 缺项",
+    "example": "set().discard(4)",
+    "note": "discard 忽略缺失元素，而 remove 会报错。",
+    "source": "https://docs.python.org/3.13/library/stdtypes.html#set-types-set-frozenset",
+    "tags": []
+  },
+  {
+    "id": "py-045",
+    "topic": "集合 remove 缺项",
+    "example": "set().remove(4)",
+    "note": "remove 要求元素已存在，否则抛出 KeyError。",
+    "source": "https://docs.python.org/3.13/library/stdtypes.html#set-types-set-frozenset",
+    "tags": []
+  },
+  {
+    "id": "py-046",
+    "topic": "集合交集",
+    "example": "sorted({1,2}.intersection({2,3}))",
+    "note": "交集只含两边都出现的元素。",
+    "source": "https://docs.python.org/3.13/library/stdtypes.html#set-types-set-frozenset",
+    "tags": []
+  },
+  {
+    "id": "py-047",
+    "topic": "集合差集",
+    "example": "sorted({1,2}.difference({2,3}))",
+    "note": "差集按方向计算，保留左边独有元素。",
+    "source": "https://docs.python.org/3.13/library/stdtypes.html#set-types-set-frozenset",
+    "tags": []
+  },
+  {
+    "id": "py-048",
+    "topic": "集合对称差",
+    "example": "sorted({1,2}.symmetric_difference({2,3}))",
+    "note": "对称差保留恰好出现于其中一边的元素。",
+    "source": "https://docs.python.org/3.13/library/stdtypes.html#set-types-set-frozenset",
+    "tags": []
+  },
+  {
+    "id": "py-049",
+    "topic": "集合子集比较",
+    "example": "{1} < {1}",
+    "note": "严格子集不允许两边相等。",
+    "source": "https://docs.python.org/3.13/library/stdtypes.html#set-types-set-frozenset",
+    "tags": []
+  },
+  {
+    "id": "py-050",
+    "topic": "冻结集合做键",
+    "example": "{frozenset([1]):2}[frozenset([1])]",
+    "note": "frozenset 不可变且可哈希，可用作字典键。",
+    "source": "https://docs.python.org/3.13/library/stdtypes.html#set-types-set-frozenset",
+    "tags": []
+  },
+  {
+    "id": "py-051",
+    "topic": "字符串不可变",
+    "example": "(lambda s:(s.replace('a','x'),s))('abc')",
+    "note": "replace 返回新字符串，原变量仍指向旧值。",
+    "source": "https://docs.python.org/3.13/library/stdtypes.html#str.replace",
+    "tags": []
+  },
+  {
+    "id": "py-052",
+    "topic": "strip 字符集合",
+    "example": "'abbaXabab'.strip('ab')",
+    "note": "参数是一组可剥离的字符，按两端逐字符处理。",
+    "source": "https://docs.python.org/3.13/library/stdtypes.html#str.strip",
+    "tags": []
+  },
+  {
+    "id": "py-053",
+    "topic": "removeprefix 精确前缀",
+    "example": "'abcabc'.removeprefix('abc')",
+    "note": "仅删除开头的一次完整前缀。",
+    "source": "https://docs.python.org/3.13/library/stdtypes.html#str.removeprefix",
+    "tags": []
+  },
+  {
+    "id": "py-054",
+    "topic": "rstrip 与后缀",
+    "example": "'report.txt'.rstrip('.txt')",
+    "note": "rstrip 把参数拆成字符集合；删除固定后缀应使用 removesuffix。",
+    "source": "https://docs.python.org/3.13/library/stdtypes.html#str.rstrip",
+    "tags": []
+  },
+  {
+    "id": "py-055",
+    "topic": "split 连续空白",
+    "example": "' a   b '.split()",
+    "note": "省略分隔符时合并连续空白并跳过首尾空白。",
+    "source": "https://docs.python.org/3.13/library/stdtypes.html#str.split",
+    "tags": [
+      "split_whitespace"
+    ]
+  },
+  {
+    "id": "py-056",
+    "topic": "split 显式分隔符",
+    "example": "'a,,b,'.split(',')",
+    "note": "显式分隔符之间和末尾可以产生空字段。",
+    "source": "https://docs.python.org/3.13/library/stdtypes.html#str.split",
+    "tags": [
+      "split_literal"
+    ]
+  },
+  {
+    "id": "py-057",
+    "topic": "split 最大次数",
+    "example": "'a:b:c'.split(':',1)",
+    "note": "maxsplit 限制切分次数，因此最多返回其加一段。",
+    "source": "https://docs.python.org/3.13/library/stdtypes.html#str.split",
+    "tags": []
+  },
+  {
+    "id": "py-058",
+    "topic": "partition 未命中",
+    "example": "'abc'.partition(':')",
+    "note": "总是返回三元组，未命中时分隔符和尾部都是空串。",
+    "source": "https://docs.python.org/3.13/library/stdtypes.html#str.partition",
+    "tags": []
+  },
+  {
+    "id": "py-059",
+    "topic": "join 数字列表",
+    "example": "','.join([1,2])",
+    "note": "join 要求可迭代对象中的每项都是字符串。",
+    "source": "https://docs.python.org/3.13/library/stdtypes.html#str.join",
+    "tags": []
+  },
+  {
+    "id": "py-060",
+    "topic": "find 查找失败",
+    "example": "'abc'.find('z')",
+    "note": "find 未命中返回 −1；作为下标使用前要判断。",
+    "source": "https://docs.python.org/3.13/library/stdtypes.html#str.find",
+    "tags": []
+  },
+  {
+    "id": "py-061",
+    "topic": "字符串 index 未命中",
+    "example": "'abc'.index('z')",
+    "note": "index 未命中时触发 ValueError。",
+    "source": "https://docs.python.org/3.13/library/stdtypes.html#str.index",
+    "tags": []
+  },
+  {
+    "id": "py-062",
+    "topic": "count 不重叠",
+    "example": "'aaa'.count('aa')",
+    "note": "count 只统计互不重叠的匹配。",
+    "source": "https://docs.python.org/3.13/library/stdtypes.html#str.count",
+    "tags": []
+  },
+  {
+    "id": "py-063",
+    "topic": "空串成员判断",
+    "example": "'' in 'abc'",
+    "note": "空串是任何字符串的子串。",
+    "source": "https://docs.python.org/3.13/library/stdtypes.html#string-methods",
+    "tags": []
+  },
+  {
+    "id": "py-064",
+    "topic": "大小写折叠",
+    "example": "'Straße'.casefold()",
+    "note": "casefold 用于无视大小写的比较，转换可能改变长度。",
+    "source": "https://docs.python.org/3.13/library/stdtypes.html#str.casefold",
+    "tags": []
+  },
+  {
+    "id": "py-065",
+    "topic": "isdigit 与整数转换",
+    "example": "'²'.isdigit()",
+    "note": "部分 Unicode 数字符号通过 isdigit，但并非 int 可解析的十进制数字。",
+    "source": "https://docs.python.org/3.13/library/stdtypes.html#str.isdigit",
+    "tags": []
+  },
+  {
+    "id": "py-066",
+    "topic": "isalpha 接受汉字",
+    "example": "'猫'.isalpha()",
+    "note": "字母属性来自 Unicode，超出 ASCII 英文字母范围。",
+    "source": "https://docs.python.org/3.13/library/stdtypes.html#str.isalpha",
+    "tags": []
+  },
+  {
+    "id": "py-067",
+    "topic": "十进制 Unicode 数字",
+    "example": "'９'.isdecimal()",
+    "note": "全角十进制数字也有 Unicode 十进制属性。",
+    "source": "https://docs.python.org/3.13/library/stdtypes.html#str.isdecimal",
+    "tags": []
+  },
+  {
+    "id": "py-068",
+    "topic": "endswith 多候选",
+    "example": "'main.py'.endswith(('.py','.pyw'))",
+    "note": "候选后缀应传元组，一次测试任意一个。",
+    "source": "https://docs.python.org/3.13/library/stdtypes.html#str.endswith",
+    "tags": []
+  },
+  {
+    "id": "py-069",
+    "topic": "替换次数",
+    "example": "'aaaa'.replace('a','b',2)",
+    "note": "第三个参数限制从左向右替换的次数。",
+    "source": "https://docs.python.org/3.13/library/stdtypes.html#str.replace",
+    "tags": []
+  },
+  {
+    "id": "py-070",
+    "topic": "expandtabs 列位置",
+    "example": "'ab\\tc'.expandtabs(4)",
+    "note": "制表符补到下一个制表位，填充数随当前列变化。",
+    "source": "https://docs.python.org/3.13/library/stdtypes.html#str.expandtabs",
+    "tags": []
+  },
+  {
+    "id": "py-071",
+    "topic": "splitlines 终止换行",
+    "example": "'a\\nb\\n'.splitlines()",
+    "note": "末尾的行终止符不会额外生成一行空串。",
+    "source": "https://docs.python.org/3.13/library/stdtypes.html#str.splitlines",
+    "tags": []
+  },
+  {
+    "id": "py-072",
+    "topic": "字符串乘负数",
+    "example": "'abc' * -2",
+    "note": "重复次数为负按零次处理。",
+    "source": "https://docs.python.org/3.13/library/stdtypes.html#common-sequence-operations",
+    "tags": []
+  },
+  {
+    "id": "py-073",
+    "topic": "bytes 索引返回整数",
+    "example": "b'ABC'[0]",
+    "note": "字节序列的单项索引返回 0 到 255 的整数。",
+    "source": "https://docs.python.org/3.13/library/stdtypes.html#binary-sequence-types-bytes-bytearray-memoryview",
+    "tags": []
+  },
+  {
+    "id": "py-074",
+    "topic": "bytes 切片仍为字节串",
+    "example": "b'ABC'[:1]",
+    "note": "单字节切片保留 bytes 类型。",
+    "source": "https://docs.python.org/3.13/library/stdtypes.html#binary-sequence-types-bytes-bytearray-memoryview",
+    "tags": []
+  },
+  {
+    "id": "py-075",
+    "topic": "编码后长度",
+    "example": "len('汉'.encode('utf-8'))",
+    "note": "UTF-8 使用变长字节编码；字节数可大于字符数。",
+    "source": "https://docs.python.org/3.13/library/stdtypes.html#binary-sequence-types-bytes-bytearray-memoryview",
+    "tags": []
+  },
+  {
+    "id": "py-076",
+    "topic": "解码非法字节",
+    "example": "bytes([255]).decode('utf-8')",
+    "note": "严格 UTF-8 解码拒绝无效序列并抛出 UnicodeDecodeError。",
+    "source": "https://docs.python.org/3.13/library/stdtypes.html#binary-sequence-types-bytes-bytearray-memoryview",
+    "tags": []
+  },
+  {
+    "id": "py-077",
+    "topic": "十六进制字节",
+    "example": "bytes.fromhex('41 42')",
+    "note": "每对十六进制数表示一个字节，ASCII 空白可分隔字节。",
+    "source": "https://docs.python.org/3.13/library/stdtypes.html#binary-sequence-types-bytes-bytearray-memoryview",
+    "tags": []
+  },
+  {
+    "id": "py-078",
+    "topic": "整除向下取整",
+    "example": "-3 // 2",
+    "note": "整除朝负无穷取整，负数结果与截断到零不同。",
+    "source": "https://docs.python.org/3.13/library/stdtypes.html#numeric-types-int-float-complex",
+    "tags": []
+  },
+  {
+    "id": "py-079",
+    "topic": "取模符号",
+    "example": "-3 % 2",
+    "note": "余数随除数取符号，使商余恒等式成立。",
+    "source": "https://docs.python.org/3.13/library/stdtypes.html#numeric-types-int-float-complex",
+    "tags": []
+  },
+  {
+    "id": "py-080",
+    "topic": "除零异常",
+    "example": "3 / 0",
+    "note": "数值除法要求非零除数，零除数触发 ZeroDivisionError。",
+    "source": "https://docs.python.org/3.13/library/stdtypes.html#numeric-types-int-float-complex",
+    "tags": []
+  },
+  {
+    "id": "py-081",
+    "topic": "整数真除法",
+    "example": "4 / 2",
+    "note": "斜线真除法对两个整数仍返回浮点数。",
+    "source": "https://docs.python.org/3.13/library/stdtypes.html#numeric-types-int-float-complex",
+    "tags": []
+  },
+  {
+    "id": "py-082",
+    "topic": "幂负指数",
+    "example": "2 ** -2",
+    "note": "整数底数取负整数指数产生浮点倒数。",
+    "source": "https://docs.python.org/3.13/library/stdtypes.html#numeric-types-int-float-complex",
+    "tags": []
+  },
+  {
+    "id": "py-083",
+    "topic": "位移负计数",
+    "example": "1 << -1",
+    "note": "移位次数须为非负整数。",
+    "source": "https://docs.python.org/3.13/library/stdtypes.html#bitwise-operations-on-integer-types",
+    "tags": []
+  },
+  {
+    "id": "py-084",
+    "topic": "位反运算",
+    "example": "~3",
+    "note": "按无限符号扩展的二进制补码规则，~x 等于 −x−1。",
+    "source": "https://docs.python.org/3.13/library/stdtypes.html#bitwise-operations-on-integer-types",
+    "tags": []
+  },
+  {
+    "id": "py-085",
+    "topic": "按位异或不是乘方",
+    "example": "2 ^ 3",
+    "note": "脱字符逐位异或，乘方运算符为双星号。",
+    "source": "https://docs.python.org/3.13/library/stdtypes.html#bitwise-operations-on-integer-types",
+    "tags": []
+  },
+  {
+    "id": "py-086",
+    "topic": "位数与符号",
+    "example": "(-8).bit_length()",
+    "note": "bit_length 计算绝对值所需二进制位数，不计符号。",
+    "source": "https://docs.python.org/3.13/library/stdtypes.html#int.bit_length",
+    "tags": []
+  },
+  {
+    "id": "py-087",
+    "topic": "浮点表示误差",
+    "example": "0.1 + 0.2 == 0.3",
+    "note": "二进制浮点只能近似表示许多十进制小数，计算结果可能有舍入误差。",
+    "source": "https://docs.python.org/3.13/tutorial/floatingpoint.html#representation-error",
+    "tags": []
+  },
+  {
+    "id": "py-088",
+    "topic": "无穷大比较",
+    "example": "float('inf') > 10**100",
+    "note": "正无穷大于任意有限实数。",
+    "source": "https://docs.python.org/3.13/library/stdtypes.html#numeric-types-int-float-complex",
+    "tags": []
+  },
+  {
+    "id": "py-089",
+    "topic": "非数不等于自身",
+    "example": "float('nan') == float('nan')",
+    "note": "NaN 的相等比较为假；应使用 math.isnan。",
+    "source": "https://docs.python.org/3.13/library/stdtypes.html#numeric-types-int-float-complex",
+    "tags": []
+  },
+  {
+    "id": "py-090",
+    "topic": "复数不可排序",
+    "example": "1j < 2j",
+    "note": "复数没有语言定义的大小顺序。",
+    "source": "https://docs.python.org/3.13/library/stdtypes.html#numeric-types-int-float-complex",
+    "tags": []
+  },
+  {
+    "id": "py-091",
+    "topic": "复数绝对值",
+    "example": "abs(3+4j)",
+    "note": "复数模长等于实部与虚部平方和的平方根。",
+    "source": "https://docs.python.org/3.13/library/stdtypes.html#numeric-types-int-float-complex",
+    "tags": []
+  },
+  {
+    "id": "py-092",
+    "topic": "range 终点不含",
+    "example": "list(range(2,5))",
+    "note": "range 只生成起点到终点之前的整数。",
+    "source": "https://docs.python.org/3.13/library/stdtypes.html#ranges",
+    "tags": []
+  },
+  {
+    "id": "py-093",
+    "topic": "range 负步长",
+    "example": "list(range(4,0,-2))",
+    "note": "负步长产生递减整数且排除终点。",
+    "source": "https://docs.python.org/3.13/library/stdtypes.html#ranges",
+    "tags": []
+  },
+  {
+    "id": "py-094",
+    "topic": "range 方向冲突",
+    "example": "list(range(3,0))",
+    "note": "默认正步长，起点已不小于终点时结果为空。",
+    "source": "https://docs.python.org/3.13/library/stdtypes.html#ranges",
+    "tags": []
+  },
+  {
+    "id": "py-095",
+    "topic": "range 步长为零",
+    "example": "range(1,5,0)",
+    "note": "range 不允许零步长，构造时抛出 ValueError。",
+    "source": "https://docs.python.org/3.13/library/stdtypes.html#ranges",
+    "tags": []
+  },
+  {
+    "id": "py-096",
+    "topic": "range 浮点参数",
+    "example": "range(2.5)",
+    "note": "range 要求可作为整数索引的对象，浮点数不满足。",
+    "source": "https://docs.python.org/3.13/library/stdtypes.html#ranges",
+    "tags": []
+  },
+  {
+    "id": "py-097",
+    "topic": "字符串格式宽度",
+    "example": "format(1234,'2d')",
+    "note": "字段宽度是最小宽度，超过时原数字完整显示。",
+    "source": "https://docs.python.org/3.13/library/string.html#format-specification-mini-language",
+    "tags": []
+  },
+  {
+    "id": "py-098",
+    "topic": "格式精度",
+    "example": "format(1.2345,'.2f')",
+    "note": "定点精度指定小数点后位数并舍入。",
+    "source": "https://docs.python.org/3.13/library/string.html#format-specification-mini-language",
+    "tags": []
+  },
+  {
+    "id": "py-099",
+    "topic": "百分号格式",
+    "example": "format(0.125,'.1%')",
+    "note": "百分比格式将数值乘以一百再附百分号。",
+    "source": "https://docs.python.org/3.13/library/string.html#format-specification-mini-language",
+    "tags": []
+  },
+  {
+    "id": "py-100",
+    "topic": "补零与负号",
+    "example": "'-42'.zfill(5)",
+    "note": "zfill 在符号之后补零，直到达到指定宽度。",
+    "source": "https://docs.python.org/3.13/library/stdtypes.html#str.zfill",
+    "tags": []
+  },
+  {
+    "id": "py-101",
+    "topic": "可变默认参数",
+    "example": "def enroll(x, bag=[]):\n    bag.append(x)\n    return bag",
+    "note": "默认表达式在执行函数定义时计算一次。连续省略 bag 会复用列表；用 None 占位并只在缺省时创建新表。",
+    "source": "https://docs.python.org/3.13/reference/compound_stmts.html#function-definitions",
+    "tags": [
+      "mutable_default"
+    ]
+  },
+  {
+    "id": "py-102",
+    "topic": "迭代器耗尽",
+    "example": "it = map(int, ('4','5'))\nprint(sum(it), list(it))",
+    "note": "map 返回单遍迭代器。sum 消耗至末尾后再 list 得到空表；需多次读取时先保存转换结果。",
+    "source": "https://docs.python.org/3.13/library/functions.html#map",
+    "tags": [
+      "map_iterator"
+    ]
+  },
+  {
+    "id": "py-103",
+    "topic": "身份与值相等",
+    "example": "a=[1]; b=[1]; print(a is b, a == b)",
+    "note": "两个独立列表内容相等，身份不同。is 检查同一个对象，== 按类型规则比较值。",
+    "source": "https://docs.python.org/3.13/reference/expressions.html#is",
+    "tags": [
+      "identity"
+    ]
+  },
+  {
+    "id": "py-104",
+    "topic": "输入文本转换",
+    "example": "age=input(); print(age + '1')",
+    "note": "input 返回字符串，拼接和加法不同；数值任务需要先解析并决定如何处理非法输入。",
+    "source": "https://docs.python.org/3.13/library/functions.html#input",
+    "tags": []
+  },
+  {
+    "id": "py-105",
+    "topic": "隐式返回 None",
+    "example": "def show(x):\n    print(x)",
+    "note": "调用时先输出 x，再隐式返回 None；要让调用方取得值应显式 return。",
+    "source": "https://docs.python.org/3.13/reference/simple_stmts.html#the-return-statement",
+    "tags": []
+  },
+  {
+    "id": "py-106",
+    "topic": "return 提早结束遍历",
+    "example": "def first(xs):\n    for x in xs:\n        return x",
+    "note": "第一个元素就触发函数返回；若需要遍历全部元素，应把最终返回移到循环外。",
+    "source": "https://docs.python.org/3.13/reference/simple_stmts.html#the-return-statement",
+    "tags": []
+  },
+  {
+    "id": "py-107",
+    "topic": "局部变量遮蔽",
+    "example": "n=4\ndef bump():\n    n+=1",
+    "note": "函数内对 n 赋值使它成为局部名；在首次绑定前读取会抛出 UnboundLocalError。",
+    "source": "https://docs.python.org/3.13/reference/executionmodel.html#resolution-of-names",
+    "tags": []
+  },
+  {
+    "id": "py-108",
+    "topic": "闭包循环绑定",
+    "example": "fs=[lambda:i for i in range(3)]",
+    "note": "闭包调用时读取同一变量，循环结束后都看到末次绑定；用 lambda i=i:i 可在定义时绑定当次值。",
+    "source": "https://docs.python.org/3.13/faq/programming.html#why-do-lambdas-defined-in-a-loop-with-different-values-all-return-the-same-result",
+    "tags": []
+  },
+  {
+    "id": "py-109",
+    "topic": "global 修改模块变量",
+    "example": "n=0\ndef tick():\n    global n\n    n+=1",
+    "note": "global 将函数块中的 n 指向模块名称空间；与修改传入对象是不同操作。",
+    "source": "https://docs.python.org/3.13/reference/simple_stmts.html#the-global-statement",
+    "tags": []
+  },
+  {
+    "id": "py-110",
+    "topic": "nonlocal 最近外层",
+    "example": "def counter():\n    n=0\n    def step():\n        nonlocal n\n        n+=1",
+    "note": "nonlocal 重新绑定最近外层函数中已有的名字，外层必须存在该绑定。",
+    "source": "https://docs.python.org/3.13/reference/simple_stmts.html#the-nonlocal-statement",
+    "tags": []
+  },
+  {
+    "id": "py-111",
+    "topic": "for else 查找失败",
+    "example": "for x in []:\n    break\nelse:\n    print('empty')",
+    "note": "for 正常耗尽时运行 else；执行 break 才跳过 else，空序列也能运行 else。",
+    "source": "https://docs.python.org/3.13/reference/compound_stmts.html#the-for-statement",
+    "tags": []
+  },
+  {
+    "id": "py-112",
+    "topic": "continue 跳过余下语句",
+    "example": "for n in (0,1):\n    if not n: continue\n    print(n)",
+    "note": "continue 开始最近一层循环的下一次迭代，当次后续语句不会执行。",
+    "source": "https://docs.python.org/3.13/reference/simple_stmts.html#the-continue-statement",
+    "tags": []
+  },
+  {
+    "id": "py-113",
+    "topic": "break 只离开内层",
+    "example": "for a in range(2):\n    for b in range(3):\n        break",
+    "note": "break 终止最近一层循环，外层仍会继续。",
+    "source": "https://docs.python.org/3.13/reference/simple_stmts.html#the-break-statement",
+    "tags": []
+  },
+  {
+    "id": "py-114",
+    "topic": "修改循环变量",
+    "example": "for i in range(3):\n    i=99",
+    "note": "下一轮循环会从迭代器取下一项并覆盖 i，给 i 赋值不能跳过下一项。",
+    "source": "https://docs.python.org/3.13/reference/compound_stmts.html#the-for-statement",
+    "tags": []
+  },
+  {
+    "id": "py-115",
+    "topic": "while 循环进度",
+    "example": "n=3\nwhile n>0:\n    n-=1",
+    "note": "每轮都需向结束条件推进。若 continue 绕过唯一更新语句，条件可能一直成立。",
+    "source": "https://docs.python.org/3.13/reference/compound_stmts.html#the-while-statement",
+    "tags": []
+  },
+  {
+    "id": "py-116",
+    "topic": "递归返回值传递",
+    "example": "def f(n):\n    if n==0: return 1\n    f(n-1)",
+    "note": "递归分支只调用而未 return 时，外层会返回 None；需要将子调用的结果传回。",
+    "source": "https://docs.python.org/3.13/reference/simple_stmts.html#the-return-statement",
+    "tags": []
+  },
+  {
+    "id": "py-117",
+    "topic": "递归基与进度",
+    "example": "def down(n):\n    return 0 if n<=0 else down(n-1)",
+    "note": "终止条件应覆盖允许的最小值，递归参数应向该条件靠近。层数过多仍可能抛出 RecursionError。",
+    "source": "https://docs.python.org/3.13/library/exceptions.html#RecursionError",
+    "tags": []
+  },
+  {
+    "id": "py-118",
+    "topic": "try else 成功路径",
+    "example": "try:\n    n=int('9')\nexcept ValueError:\n    pass\nelse:\n    print(n)",
+    "note": "try 正常结束才进入 else，else 内的异常不由同一组 except 处理。",
+    "source": "https://docs.python.org/3.13/reference/compound_stmts.html#else-clause",
+    "tags": []
+  },
+  {
+    "id": "py-119",
+    "topic": "finally 资源清理",
+    "example": "try:\n    print(1)\nfinally:\n    print(2)",
+    "note": "离开 try 前会执行 finally，包括异常或 return 路径。",
+    "source": "https://docs.python.org/3.13/reference/compound_stmts.html#finally-clause",
+    "tags": []
+  },
+  {
+    "id": "py-120",
+    "topic": "with 自动关闭文件",
+    "example": "with open('demo.txt') as stream:\n    first=stream.readline()",
+    "note": "退出上下文时文件被关闭，即使读取时抛出异常。",
+    "source": "https://docs.python.org/3.13/reference/compound_stmts.html#the-with-statement",
+    "tags": []
+  },
+  {
+    "id": "py-121",
+    "topic": "异常捕获顺序",
+    "example": "try:\n    int('x')\nexcept Exception:\n    pass\nexcept ValueError:\n    pass",
+    "note": "按书写顺序选择首个匹配的处理器；父类放在前面会遮住后面的子类。",
+    "source": "https://docs.python.org/3.13/reference/compound_stmts.html#except-clause",
+    "tags": []
+  },
+  {
+    "id": "py-122",
+    "topic": "raise 保留原异常",
+    "example": "try:\n    int('x')\nexcept ValueError:\n    raise",
+    "note": "空 raise 重新引发当前正在处理的异常，可保留调用现场。",
+    "source": "https://docs.python.org/3.13/reference/simple_stmts.html#the-raise-statement",
+    "tags": []
+  },
+  {
+    "id": "py-123",
+    "topic": "成员判断字符串",
+    "example": "print('at' in 'cat')",
+    "note": "字符串成员判断查找连续子串，不能跳过中间字符。",
+    "source": "https://docs.python.org/3.13/reference/expressions.html#membership-test-operations",
+    "tags": []
+  },
+  {
+    "id": "py-124",
+    "topic": "链式比较只求中项一次",
+    "example": "print(1 < 2 <= 3)",
+    "note": "两段关系同时满足才为真，中间表达式仅计算一次。",
+    "source": "https://docs.python.org/3.13/reference/expressions.html#comparisons",
+    "tags": []
+  },
+  {
+    "id": "py-125",
+    "topic": "赋值与对象别名",
+    "example": "a=[]; b=a; b.append(1)",
+    "note": "赋值复制绑定，不复制列表对象；通过 b 修改会在 a 中可见。",
+    "source": "https://docs.python.org/3.13/reference/simple_stmts.html#assignment-statements",
+    "tags": []
+  },
+  {
+    "id": "py-126",
+    "topic": "交换求值顺序",
+    "example": "a,b=1,2; a,b=b,a",
+    "note": "右侧表达式先全部求值，再从左到右给目标赋值。",
+    "source": "https://docs.python.org/3.13/reference/simple_stmts.html#assignment-statements",
+    "tags": []
+  },
+  {
+    "id": "py-127",
+    "topic": "星号拆包剩余值",
+    "example": "first,*rest=[1]",
+    "note": "星号目标得到列表；剩余项可以为零。",
+    "source": "https://docs.python.org/3.13/reference/simple_stmts.html#assignment-statements",
+    "tags": []
+  },
+  {
+    "id": "py-128",
+    "topic": "不可变对象内嵌列表",
+    "example": "a=([],); a[0].append(2)",
+    "note": "元组固定各位置的引用，其中引用的可变对象仍能修改。",
+    "source": "https://docs.python.org/3.13/reference/datamodel.html#objects-values-and-types",
+    "tags": []
+  },
+  {
+    "id": "py-129",
+    "topic": "列表迭代时删除",
+    "example": "a=[0,0,1]\nfor x in a:\n    if x==0: a.remove(x)",
+    "note": "迭代索引继续前进时，左移的元素会被跳过。构造筛选后的新列表可避开该问题。",
+    "source": "https://docs.python.org/3.13/library/stdtypes.html#common-sequence-operations",
+    "tags": []
+  },
+  {
+    "id": "py-130",
+    "topic": "字典迭代改变大小",
+    "example": "d={'a':1}\nfor k in d: d.pop(k)",
+    "note": "遍历字典视图时增删键可能触发 RuntimeError 或漏项，先复制键集合再修改。",
+    "source": "https://docs.python.org/3.13/library/stdtypes.html#dictionary-view-objects",
+    "tags": []
+  },
+  {
+    "id": "py-131",
+    "topic": "enumerate 序号起点",
+    "example": "print(list(enumerate('xy',1)))",
+    "note": "start 只改变输出编号，仍从输入序列的第一项开始读。",
+    "source": "https://docs.python.org/3.13/library/functions.html#enumerate",
+    "tags": []
+  },
+  {
+    "id": "py-132",
+    "topic": "zip 截断",
+    "example": "print(list(zip([1,2],[3])))",
+    "note": "默认按最短输入停止，检查等长约束可用 strict=True。",
+    "source": "https://docs.python.org/3.13/library/functions.html#zip",
+    "tags": []
+  },
+  {
+    "id": "py-133",
+    "topic": "filter 真值筛选",
+    "example": "print(list(filter(None,[0,1,None])))",
+    "note": "函数为 None 时按元素真值过滤，因此会一起舍弃 0 和 None。",
+    "source": "https://docs.python.org/3.13/library/functions.html#filter",
+    "tags": []
+  },
+  {
+    "id": "py-134",
+    "topic": "any 空输入",
+    "example": "print(any([]))",
+    "note": "没有元素满足条件时返回 False。",
+    "source": "https://docs.python.org/3.13/library/functions.html#any",
+    "tags": []
+  },
+  {
+    "id": "py-135",
+    "topic": "all 空输入",
+    "example": "print(all([]))",
+    "note": "所有元素均满足条件在空输入上为真；若要求非空须单独判断。",
+    "source": "https://docs.python.org/3.13/library/functions.html#all",
+    "tags": []
+  },
+  {
+    "id": "py-136",
+    "topic": "max 空序列",
+    "example": "print(max([],default=0))",
+    "note": "未给 default 的空输入会触发 ValueError；默认值应符合任务定义。",
+    "source": "https://docs.python.org/3.13/library/functions.html#max",
+    "tags": []
+  },
+  {
+    "id": "py-137",
+    "topic": "min 自定义键",
+    "example": "print(min(['aa','b'],key=len))",
+    "note": "key 决定比较用的值，返回的是原始元素。",
+    "source": "https://docs.python.org/3.13/library/functions.html#min",
+    "tags": []
+  },
+  {
+    "id": "py-138",
+    "topic": "sorted 稳定排序",
+    "example": "print(sorted(['ab','aa','b'],key=len))",
+    "note": "键相等时保留原先相对顺序，返回新的列表。",
+    "source": "https://docs.python.org/3.13/library/functions.html#sorted",
+    "tags": []
+  },
+  {
+    "id": "py-139",
+    "topic": "round 中点取偶",
+    "example": "print(round(2.5),round(3.5))",
+    "note": "恰好位于中点时取最近偶数，十进制小数的浮点近似也可能影响舍入。",
+    "source": "https://docs.python.org/3.13/library/functions.html#round",
+    "tags": []
+  },
+  {
+    "id": "py-140",
+    "topic": "int 截断方向",
+    "example": "print(int(-2.9))",
+    "note": "浮点转整数向零截断，因此得到 −2。",
+    "source": "https://docs.python.org/3.13/library/functions.html#int",
+    "tags": []
+  },
+  {
+    "id": "py-141",
+    "topic": "int 基数解析",
+    "example": "print(int('10',2))",
+    "note": "字符串按指定基数解释，二进制 10 表示十进制 2。",
+    "source": "https://docs.python.org/3.13/library/functions.html#int",
+    "tags": []
+  },
+  {
+    "id": "py-142",
+    "topic": "bool 文本真假",
+    "example": "print(bool('False'))",
+    "note": "非空字符串真值为真，解析真假文本应按约定匹配内容。",
+    "source": "https://docs.python.org/3.13/library/functions.html#bool",
+    "tags": []
+  },
+  {
+    "id": "py-143",
+    "topic": "next 迭代终点",
+    "example": "print(next(iter([]),'done'))",
+    "note": "迭代器耗尽时，有默认值则返回默认值，否则抛出 StopIteration。",
+    "source": "https://docs.python.org/3.13/library/functions.html#next",
+    "tags": []
+  },
+  {
+    "id": "py-144",
+    "topic": "reversed 逆向迭代器",
+    "example": "r=reversed([1,2]); print(list(r),list(r))",
+    "note": "reversed 返回逆向迭代器，消费后不会自动回到起点。",
+    "source": "https://docs.python.org/3.13/library/functions.html#reversed",
+    "tags": []
+  },
+  {
+    "id": "py-145",
+    "topic": "sum 合并数字",
+    "example": "print(sum([],10))",
+    "note": "累加从 start 开始，空序列结果就是 start。",
+    "source": "https://docs.python.org/3.13/library/functions.html#sum",
+    "tags": []
+  },
+  {
+    "id": "py-146",
+    "topic": "print 分隔和结束",
+    "example": "print('a','b',sep='/',end='!')",
+    "note": "sep 插在各实参之间，end 在整次打印末尾写出。",
+    "source": "https://docs.python.org/3.13/library/functions.html#print",
+    "tags": []
+  },
+  {
+    "id": "py-147",
+    "topic": "文件 read 后位置",
+    "example": "from io import StringIO\ns=StringIO('abc'); print(s.read(),s.read())",
+    "note": "读取会推进流的位置；读到末尾返回空串，支持定位的流可先 seek(0)。",
+    "source": "https://docs.python.org/3.13/library/io.html#io.TextIOBase.read",
+    "tags": []
+  },
+  {
+    "id": "py-148",
+    "topic": "readline 空行与末尾",
+    "example": "from io import StringIO\ns=StringIO('\\n'); print(repr(s.readline()),repr(s.readline()))",
+    "note": "空行通常保留换行符；文件末尾返回空字符串。",
+    "source": "https://docs.python.org/3.13/library/io.html#io.IOBase.readline",
+    "tags": []
+  },
+  {
+    "id": "py-149",
+    "topic": "生成器惰性",
+    "example": "squares=(i*i for i in range(3))",
+    "note": "生成器表达式按需产生元素；需要随机访问或反复遍历时可以先物化。",
+    "source": "https://docs.python.org/3.13/reference/expressions.html#generator-expressions",
+    "tags": []
+  },
+  {
+    "id": "py-150",
+    "topic": "推导式条件筛选",
+    "example": "print([n for n in range(4) if n%2])",
+    "note": "尾部 if 决定是否纳入元素；表达式中的条件运算决定输出哪一个值。",
+    "source": "https://docs.python.org/3.13/reference/expressions.html#displays-for-lists-sets-and-dictionaries",
+    "tags": []
+  },
+  {
+    "id": "py-151",
+    "topic": "条件表达式分支",
+    "example": "print(1 if True else 1/0)",
+    "note": "仅被选中的结果表达式会求值，另一个分支不执行。",
+    "source": "https://docs.python.org/3.13/reference/expressions.html#conditional-expressions",
+    "tags": []
+  },
+  {
+    "id": "py-152",
+    "topic": "参数仅限关键字",
+    "example": "def area(w,*,h): return w*h",
+    "note": "星号后的形参只能按名称传入，area(2,3) 不满足签名。",
+    "source": "https://docs.python.org/3.13/reference/compound_stmts.html#function-definitions",
+    "tags": []
+  },
+  {
+    "id": "py-153",
+    "topic": "参数仅限位置",
+    "example": "def add(a,/,b): return a+b",
+    "note": "斜杠前的形参须按位置传入，不能用 a= 指定。",
+    "source": "https://docs.python.org/3.13/reference/compound_stmts.html#function-definitions",
+    "tags": []
+  },
+  {
+    "id": "py-154",
+    "topic": "类属性共享列表",
+    "example": "class Group:\n    members=[]",
+    "note": "类体中创建的列表由所有未覆盖它的实例共享，独立状态应在实例初始化时创建。",
+    "source": "https://docs.python.org/3.13/tutorial/classes.html#class-and-instance-variables",
+    "tags": []
+  },
+  {
+    "id": "py-155",
+    "topic": "递归二分缩小区间",
+    "example": "import bisect\nprint(bisect.bisect_left([1,3,3],3))",
+    "note": "二分需要已排序序列。左插入点使左侧严格小于目标；手写递归时每次须缩短区间。",
+    "source": "https://docs.python.org/3.13/library/bisect.html#bisect.bisect_left",
+    "tags": []
+  },
+  {
+    "id": "py-156",
+    "topic": "列表头部出队代价",
+    "example": "q=[1,2,3]; q.pop(0)",
+    "note": "列表头删除需要移动后续项，单次成本随长度线性增长；两端队列可用 deque。",
+    "source": "https://docs.python.org/3.13/library/collections.html#collections.deque",
+    "tags": []
+  },
+  {
+    "id": "py-157",
+    "topic": "循环拼接不可变序列",
+    "example": "s=''\nfor part in ('a','b'): s+=part",
+    "note": "重复拼接不可变序列一般可能带来二次总成本；先收集片段再 join。",
+    "source": "https://docs.python.org/3.13/library/stdtypes.html#common-sequence-operations",
+    "tags": []
+  },
+  {
+    "id": "py-158",
+    "topic": "浮点容差比较",
+    "example": "import math\nprint(math.isclose(0.1+0.2,0.3))",
+    "note": "近似值按相对和绝对容差比较；接近零时应按问题尺度设置 abs_tol。",
+    "source": "https://docs.python.org/3.13/library/math.html#math.isclose",
+    "tags": []
+  },
+  {
+    "id": "py-159",
+    "topic": "深复制对象图",
+    "example": "import copy\na=[[]]; b=copy.deepcopy(a); b[0].append(4)",
+    "note": "deepcopy 递归复制复合对象并记录已复制对象；浅复制保留子对象引用。",
+    "source": "https://docs.python.org/3.13/library/copy.html#copy.deepcopy",
+    "tags": []
+  },
+  {
+    "id": "py-160",
+    "topic": "生成器函数 yield 暂停",
+    "example": "def seq():\n    yield 1\n    yield 2",
+    "note": "yield 暂停并保留执行状态，下一次请求从上个暂停点继续。",
+    "source": "https://docs.python.org/3.13/reference/expressions.html#yield-expressions",
+    "tags": []
+  }
+]

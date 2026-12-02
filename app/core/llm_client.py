@@ -143,9 +143,9 @@ class LLMMessage:
     """
 
     role: Role
-    content: str
+    content: str | list[dict]
 
-    def to_payload(self) -> dict[str, str]:
+    def to_payload(self) -> dict:
         """转成 OpenAI 接口要的字典格式。"""
         return {"role": self.role, "content": self.content}
 
@@ -367,6 +367,7 @@ class LLMClient(Protocol):
         max_tokens: int | None = None,
         stop: list[str] | None = None,
         retry: bool = True,
+        json_output: bool = False,
     ) -> LLMResponse:
         """发起一次对话补全。"""
         ...
@@ -536,6 +537,7 @@ class GenericLLMClient:
         max_tokens: int | None = None,
         stop: list[str] | None = None,
         retry: bool = True,
+        json_output: bool = False,
     ) -> LLMResponse:
         """发起一次对话补全（异步，默认含指数退避重试）。
 
@@ -569,6 +571,8 @@ class GenericLLMClient:
         }
         if self._config.thinking_mode is not None:
             payload["extra_body"] = {"thinking": {"type": self._config.thinking_mode}}
+        if json_output:
+            payload["response_format"] = {"type":"json_object"}
         if stop:
             payload["stop"] = stop
 
@@ -606,6 +610,8 @@ class GenericLLMClient:
         temperature: float = 0,
         max_tokens: int = 2400,
         tool_choice: str = "auto",
+        json_output: bool = False,
+        on_preview=None,
     ) -> LLMToolResponse:
         """One native tool-protocol request; no retries or paid text fallback.
 
@@ -615,16 +621,23 @@ class GenericLLMClient:
         self._ensure_ready()
         payload = {
             "model": self._config.model_name, "messages": messages,
-            "tools": tools, "tool_choice": tool_choice,
             "temperature": temperature, "max_tokens": max_tokens, "stream": False,
         }
+        if tools:
+            payload.update(tools=tools, tool_choice=tool_choice)
+        if json_output:
+            payload["response_format"] = {"type":"json_object"}
         if self._config.thinking_mode is not None:
             payload["extra_body"] = {"thinking": {"type": self._config.thinking_mode}}
         started = time.perf_counter()
         try:
             sdk = await self._get_sdk()
-            completion = await sdk.chat.completions.create(**payload)
-            raw = _to_plain_dict(completion)
+            if on_preview is None:
+                raw = _to_plain_dict(await sdk.chat.completions.create(**payload))
+            else:
+                from app.core.teaching_stream import collect
+                payload.update(stream=True, stream_options={"include_usage":True})
+                raw = await collect(await sdk.chat.completions.create(**payload), on_preview)
             choices = raw.get("choices") or []
             if not choices or not isinstance(choices[0].get("message"), dict):
                 raise LLMResponseError("模型工具响应缺少 assistant message")

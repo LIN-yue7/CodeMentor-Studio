@@ -6,6 +6,10 @@ import ast
 import hashlib
 import json
 
+# R9 patch acceptance uses the original, narrower probe below. R10 interactive
+# runs and consented agent trials use the extended interpreter on their snapshot.
+from app.services.project_runs import execute_trial as execute_trial
+
 def brief(value,depth=0):
     if type(value) in (int,float,bool,type(None)):return value
     if type(value) is str:return value[:80]

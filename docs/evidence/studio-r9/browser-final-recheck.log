@@ -1,4 +1,0 @@
-
-> codementor-workbench@2.0.0 test:e2e
-> playwright test --workers=2
-

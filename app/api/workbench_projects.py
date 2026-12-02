@@ -9,6 +9,7 @@ from uuid import UUID, uuid4
 from fastapi import APIRouter, HTTPException, Request
 from pydantic import Field, field_validator
 from sqlalchemy import select, update
+from sqlalchemy.exc import IntegrityError
 from app.api.workbench import Owner, DB
 from app.schemas.workbench import Input
 from app.models.workbench import Project, ProjectPrivacy, ProjectExecution
@@ -26,6 +27,7 @@ def valid_path(path: str) -> bool:
 
 class CreateProject(Input):
     name: str = Field(min_length=1,max_length=80)
+    client_id: UUID | None = None
 
 class SaveProject(Input):
     name: str | None = Field(default=None,min_length=1,max_length=80)
@@ -59,8 +61,22 @@ async def list_projects(owner:Owner,db:DB):
 
 @router.post('/projects')
 async def create_project(payload:CreateProject,owner:Owner,db:DB):
-    p=Project(owner=owner,id=str(uuid4()),name=payload.name.strip() or '未命名项目',revision=0,files={'main.py':''})
-    db.add(p); await db.commit(); return public(p)
+    key = str(payload.client_id or uuid4())
+    if payload.client_id:
+        existing = await db.get(Project, (owner, key))
+        if existing is not None:
+            return public(existing)
+    p = Project(owner=owner, id=key, name=payload.name.strip() or '未命名项目', revision=0, files={'main.py':''})
+    db.add(p)
+    try:
+        await db.commit()
+    except IntegrityError:
+        await db.rollback()
+        existing = await db.get(Project, (owner, key))
+        if not payload.client_id or existing is None:
+            raise
+        return public(existing)
+    return public(p)
 
 @router.get('/projects/{id}')
 async def get_project(id:UUID,owner:Owner,db:DB):
@@ -181,10 +197,46 @@ async def learning_action(id:UUID,payload:LearningAction,owner:Owner,db:DB):
 class PrivacyInput(Input):
     allow_external: bool = Field(strict=True)
 
+class ConversationTurn(Input):
+    question: str = Field(max_length=1000)
+    answer: str = Field(max_length=1200)
+
+
 class ReviewInput(ProjectContext):
+    conversation: list[ConversationTurn] = Field(default_factory=list,max_length=6)
     mode: Literal['mentor','collaborate','engineering']='mentor'
     request: str = Field(default='',max_length=1000)
     use_tools: bool = Field(default=False,strict=True)
+    coach_version: Literal['r9','r10'] = 'r9'
+    selection: str = Field(default='',max_length=500)
+    entry: str | None = Field(default=None,max_length=160)
+
+
+def validate_focus(files, path, entry, selection):
+    if path not in files or (entry is not None and entry not in files):
+        raise HTTPException(422, '编辑文件或运行入口不属于当前项目。')
+    if selection and selection not in files[path]:
+        raise HTTPException(422, '选区已变化，请重新选中代码。')
+
+
+class CoachInput(SaveProject):
+    revision: int = Field(default=0,ge=0,strict=True)
+    path: str = Field(max_length=160)
+    cursor_line: int = Field(default=1,ge=1,le=50001)
+    task: str = Field(default='',max_length=1000)
+    selection: str = Field(default='',max_length=500)
+    entry: str | None = Field(default=None,max_length=160)
+
+
+@router.post('/projects/{id}/coach/local')
+async def local_coaching(id:UUID, payload:CoachInput, owner:Owner, db:DB):
+    from app.services.workspace_coach import coach
+    await owned(db,owner,id)
+    validate_focus(payload.files, payload.path, payload.entry, payload.selection)
+    run = await db.get(ProjectExecution, (owner, str(id), payload.entry or payload.path))
+    history = await project_learning.read_learning(db, owner, str(id))
+    return coach(payload.files, payload.path, payload.cursor_line, payload.task,
+                 run.result if run else None, history['items'])
 
 @router.get('/projects/{id}/privacy')
 async def privacy_read(id:UUID,owner:Owner,db:DB):
@@ -201,6 +253,7 @@ async def privacy_write(id:UUID,payload:PrivacyInput,owner:Owner,db:DB):
 
 @router.post('/projects/{id}/review-preview')
 async def review_preview(id:UUID,payload:ReviewInput,owner:Owner,db:DB):
+    validate_focus(payload.files, payload.path, payload.entry, payload.selection)
     context=await build_context(id,payload,owner,db,record=False)
     return project_review.bundle(payload,context)
 
@@ -209,15 +262,18 @@ async def prepare_review(id,payload,owner,db):
     if not permissions['allow_external']:raise HTTPException(403,'项目未授权向外部模型发送代码。')
     context=await build_context(id,payload,owner,db,record=False)
     data=project_review.bundle(payload,context)
-    saved_execution=await db.get(ProjectExecution,(owner,str(id),payload.path))
+    validate_focus(payload.files, payload.path, payload.entry, payload.selection)
+    entry = (payload.entry or payload.path) if payload.coach_version == 'r10' else payload.path
+    saved_execution=await db.get(ProjectExecution,(owner,str(id),entry))
     execution=saved_execution.result if saved_execution else None
     if execution and (execution.get('buffer_hash')!=data['buffer_hash']
-                      or execution.get('entry_path')!=payload.path):
+                      or execution.get('entry_path')!=entry):
         execution=None
     snapshot={'files':dict(payload.files),'path':payload.path,'buffer_hash':data['buffer_hash'],
               'cursor_line':payload.cursor_line,'language':payload.language,
               'diagnostics':[issue for items in context['project_issues'].values() for issue in items],
-              'learning_history':context['learning']['items'],'execution_result':execution}
+              'learning_history':context['learning']['items'],'execution_result':execution,
+              'entry':entry,'coach_version':payload.coach_version}
     return data,snapshot
 
 @router.post('/projects/{id}/review')
@@ -237,9 +293,16 @@ async def project_ai_review_stream(id:UUID,payload:ReviewInput,request:Request,o
         async def emit(event,detail):await queue.put({'event':event,'data':detail})
         async def produce():
             try:
-                result=await run_workflow(request.app.state.tutor,owner,str(id),payload,data,snapshot,on_event=emit)
+                if request.headers.get('x-studio-model'):
+                    from app.services.studio_models import request_model
+                    async with request_model(request) as selected_model:
+                        result = await project_review.review(request.app.state.tutor, owner, data, payload.mode,
+                            snapshot=snapshot, use_tools=payload.use_tools, on_event=emit, selected_model=selected_model)
+                else:
+                    result=await run_workflow(request.app.state.tutor,owner,str(id),payload,data,snapshot,on_event=emit)
                 await emit('completed',result)
             except asyncio.CancelledError:raise
+            except HTTPException as exc:await emit('error',{'message':str(exc.detail)})
             except Exception:await emit('error',{'message':'工作流未完成，本地编辑与检查仍可继续。'})
         yield json.dumps({'event':'started','data':{'buffer_hash':data['buffer_hash']}},ensure_ascii=False)+'\n'
         task=asyncio.create_task(produce())
@@ -253,7 +316,11 @@ async def project_ai_review_stream(id:UUID,payload:ReviewInput,request:Request,o
         finally:
             task.cancel()
             with suppress(asyncio.CancelledError):await task
-    return StreamingResponse(stream(),media_type='application/x-ndjson',headers={'Cache-Control':'no-store','X-Accel-Buffering':'no'})
+    async def as_sse():
+        async for line in stream():
+            yield 'data: '+line.rstrip('\n')+'\n\n'
+    use_sse = 'text/event-stream' in request.headers.get('accept','')
+    return StreamingResponse(as_sse() if use_sse else stream(),media_type='text/event-stream' if use_sse else 'application/x-ndjson',headers={'Cache-Control':'no-store','X-Accel-Buffering':'no'})
 
 @router.post('/projects/{id}/verify')
 async def project_verify(id:UUID,payload:ProjectContext,owner:Owner,db:DB):

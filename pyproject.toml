@@ -4,6 +4,7 @@ version = "0.1.0"
 description = "AI 代码导师：代码检测 / 改错 / 注释 + 错题本与举一反三（本地 SQLite，双击 start.bat 即用）"
 requires-python = ">=3.11"
 dependencies = [
+    "Pillow>=12",
     "fastapi>=0.115.0",
     "uvicorn[standard]>=0.30.0",
     "pydantic>=2.7.0",
@@ -27,6 +28,7 @@ dependencies = [
     # 通用 LLM 客户端（app/core/llm_client.py）：官方 SDK，负责鉴权头、
     # 超时与 SSE 流式解析；项目自管重试与错误映射（见该文件模块注释）
     "openai>=1.40.0",
+    "mcp>=2.3,<3",
     # 多语言代码解析（本地语法检查 + /analyze 的结构解析）。
     # 注意：语法包必须用「自带编译产物」的独立 wheel（tree-sitter-python 等）。
     # 不要用 tree-sitter-language-pack —— 它在运行时从 GitHub 下载 parsers.json
@@ -57,7 +59,10 @@ requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [tool.setuptools.packages.find]
-include = ["app*"]
+include = ["app*", "knowledge_base"]
+
+[tool.setuptools.package-data]
+knowledge_base = ["python_misconceptions.json"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

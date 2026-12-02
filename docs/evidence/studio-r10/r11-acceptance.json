@@ -1,0 +1,1591 @@
+{
+  "scope": "自建合成任务和开发者角色试用。真实学生 0。accepted 是结构和引用校验通过。保留所有正式请求与重测。",
+  "backend_regression": 33,
+  "edge_regression": 8,
+  "video": {
+    "seconds": 381.38,
+    "resolution": "1920x1080",
+    "audio": "AAC 普通话合成讲解",
+    "full_decode": "ok"
+  },
+  "review": [
+    {
+      "batch": "baseline",
+      "case": "early-sum",
+      "status": "accepted",
+      "workflow_mode": "native-tools",
+      "model": "deepseek-flash",
+      "model_turns": 2,
+      "usage": {
+        "prompt_tokens": 4593,
+        "completion_tokens": 903,
+        "total_tokens": 5496
+      },
+      "review": {
+        "explanation": "第 5 行的 return 缩进在 for 循环体内，所以第一次循环（amount=2）累加后立刻返回 2，7 根本没被加。把 return 移到循环外（与 for 同级）即可得到 9；空列表时循环不执行，total 保持 0，返回 0。",
+        "hints": [
+          "看第 5 行的缩进层级：它和 total += amount 对齐，属于循环体，而不是函数体。",
+          "最小修改：把第 5 行 return total 的缩进减到 4 个空格，与第 3 行 for 对齐；第 1—4 行和第 7 行都保留不动。",
+          "改完用 credits([2, 7]) 复查应输出 9，再用 credits([]) 复查应输出 0。"
+        ],
+        "citations": [
+          {
+            "path": "totals.py",
+            "line": 3,
+            "quote": "    for amount in items:"
+          },
+          {
+            "path": "totals.py",
+            "line": 4,
+            "quote": "        total += amount"
+          },
+          {
+            "path": "totals.py",
+            "line": 5,
+            "quote": "        return total"
+          },
+          {
+            "path": "totals.py",
+            "line": 7,
+            "quote": "print(credits([2, 7]))"
+          }
+        ],
+        "teaching": {
+          "summary": "累加逻辑本身正确，问题只在 return 的位置：它被写进了循环体，导致函数在第一次迭代就结束。",
+          "root_cause": "第 5 行 return total 缩进 8 个空格，与第 4 行 total += amount 同级，属于 for 循环体；Python 执行到 return 立即离开函数，因此只累加了第一个元素。",
+          "mechanism": "工具实测（try_input，stdin 为空，脚本自带 print(credits([2, 7]))）：事件序列显示 line 3 循环取 amount=2 → line 4 total=2 → line 5 return-value 2 → line 7 输出 \"2\\n\"，循环没有第二次迭代。",
+          "example": "推演（未实测）：把 return 移到循环外后，credits([2, 7]) 会先 total=2 再 total=9，循环结束后返回 9；credits([]) 循环体一次都不执行，total 仍为初始值 0，返回 0。依据是第 2 行 total = 0 的初始化与 for 循环的语义。",
+          "alternatives": [
+            "若希望空列表也返回 0 且更显式，可在循环后写 return total（推荐），或使用内置 sum(items)，但后者会改变“手写累加”的教学意图。",
+            "若确实想提前结束（例如只取第一个元素），当前写法才成立，但那与“所有积分总和”的需求不符。"
+          ],
+          "prevention": "写循环累加时，先确定“循环内做什么、循环后返回什么”，再检查 return 的缩进是否与 for 对齐；用空列表和单元素列表各测一次边界。",
+          "uncertainty": "空列表返回 0 的结论是推演，尚未在修改后的代码上实测；当前版本对空列表会直接跳过循环并隐式返回 None（也是推演）。"
+        },
+        "patches": [],
+        "case_suggestions": [
+          {
+            "name": "两个数求和",
+            "stdin": [],
+            "expected_stdout": "9\n",
+            "reason": "需求为“所有积分总和”，2+7=9；脚本第 7 行固定打印 credits([2, 7])。"
+          },
+          {
+            "name": "空列表为 0",
+            "stdin": [],
+            "expected_stdout": "0\n",
+            "reason": "需求明确空列表返回 0；需把第 7 行临时改为 print(credits([])) 才能观察到该输出。"
+          }
+        ]
+      },
+      "elapsed_ms": 10420,
+      "tool_names": [
+        "try_input",
+        "get_execution_result"
+      ]
+    },
+    {
+      "batch": "baseline",
+      "case": "fee-control",
+      "status": "accepted",
+      "workflow_mode": "native-tools",
+      "model": "deepseek-flash",
+      "model_turns": 1,
+      "usage": {
+        "prompt_tokens": 2076,
+        "completion_tokens": 646,
+        "total_tokens": 2722
+      },
+      "review": {
+        "explanation": "第 2 行的条件 `items >= 3` 已经包含“恰好三件”的情况，因此第 3 行会返回 0，符合“三件及以上免运费”的要求；第 4 行的 `return 6` 只会在 items 小于 3 时执行。实现正确，无需修改。",
+        "hints": [
+          "先看第 2 行的比较运算符：`>=` 表示大于或等于，所以 3 会进入免运费分支。",
+          "用边界值复查：分别传入 2、3、4，预期运费为 6、0、0；可把第 6 行临时改成 `print(delivery_fee(2), delivery_fee(3), delivery_fee(4))` 观察。",
+          "确认第 4 行的 `return 6` 位于 if 之外，因此只有 items < 3 时才会执行到它。"
+        ],
+        "citations": [
+          {
+            "path": "delivery.py",
+            "line": 2,
+            "quote": "    if items >= 3:"
+          },
+          {
+            "path": "delivery.py",
+            "line": 3,
+            "quote": "        return 0"
+          },
+          {
+            "path": "delivery.py",
+            "line": 4,
+            "quote": "    return 6"
+          }
+        ],
+        "teaching": {
+          "summary": "当前实现满足需求：三件及以上（含恰好三件）免运费，少于三件收 6。",
+          "root_cause": "免运费判断用的是 `>=`，边界值 3 被包含在免运费分支内，不存在“恰好三件”漏判的问题。",
+          "mechanism": "调用 delivery_fee(3) 时，第 2 行条件 3 >= 3 为真，执行第 3 行 return 0 并立即离开函数，第 4 行不会被执行；只有 items 为 0、1、2 时条件为假，才会落到第 4 行返回 6。",
+          "example": "推演（未运行）：delivery_fee(2) → 2 >= 3 为假 → 返回 6；delivery_fee(3) → 为真 → 返回 0；delivery_fee(4) → 为真 → 返回 0。依据是第 2 行的 `>=` 与第 3、4 行的 return 位置。",
+          "alternatives": [
+            "若需求改为“超过三件才免运费”，则第 2 行应写成 `if items > 3:`，此时恰好三件会收 6。",
+            "若希望函数对负数等非法输入报错，可在第 2 行前加输入校验，但这属于新增需求，当前实现无需改动。"
+          ],
+          "prevention": "写边界条件时，先列出边界值本身（这里是 3）以及它两侧的值（2 和 4），逐一对照比较运算符，确认边界值落在哪一侧。",
+          "uncertainty": "未实际执行代码，结论来自源码静态判断；若 items 可能传入非整数（如浮点或 None），比较行为需另行确认。"
+        },
+        "patches": [],
+        "case_suggestions": []
+      },
+      "elapsed_ms": 6772,
+      "tool_names": []
+    },
+    {
+      "batch": "baseline",
+      "case": "last-cell",
+      "status": "accepted",
+      "workflow_mode": "native-tools",
+      "model": "deepseek-flash",
+      "model_turns": 2,
+      "usage": {
+        "prompt_tokens": 4529,
+        "completion_tokens": 949,
+        "total_tokens": 5478
+      },
+      "review": {
+        "explanation": "第 2 行 range(len(cells) + 1) 多迭代了一次：cells 长度为 3，合法下标只有 0、1、2，但循环会走到 j=3，于是第 3 行 cells[3] 越界。实测（try_input，空输入）先打印 4、9、2，随后在第 3 行抛 IndexError: list index out of range；最后一次成功访问的下标是 2，出错时的下标是 3。",
+        "hints": [
+          "先数一下 cells 的长度（3），再对照 range 的终点：range(4) 产生 0、1、2、3，终点本身不包含，但 +1 让终点变成了 4。",
+          "把第 2 行改成 for j in range(len(cells)):（或直接 for j in range(3) / for value in cells:），再重跑一次确认输出恰好是 4、9、2 且没有异常。"
+        ],
+        "citations": [
+          {
+            "path": "grid.py",
+            "line": 1,
+            "quote": "cells = [4, 9, 2]"
+          },
+          {
+            "path": "grid.py",
+            "line": 2,
+            "quote": "for j in range(len(cells) + 1):"
+          },
+          {
+            "path": "grid.py",
+            "line": 3,
+            "quote": "    print(cells[j])"
+          }
+        ],
+        "teaching": {
+          "summary": "静态预测：len(cells)=3，range(3+1)=range(4) 给出 j=0,1,2,3，共 4 次迭代，第 4 次必然越界。实测与预测一致：输出 4、9、2 后在第 3 行报 IndexError。",
+          "root_cause": "range 的终点是开区间，range(len(cells)) 已经覆盖全部合法下标 0..n-1；再 +1 就多出一个等于 n 的下标，而长度为 n 的序列最大下标是 n-1。",
+          "mechanism": "循环体先执行 print(cells[j])，j=0、1、2 时下标有效并输出；j=3 时下标检查失败，异常在 print 求值阶段抛出，所以前三个值已经打印出来，程序在第四次迭代中断——这就是“打印了一部分又停下”。",
+          "example": "推演（非实测）：若把第 2 行改为 for j in range(len(cells)):，迭代 j=0,1,2，输出依次为 4、9、2，循环正常结束、无异常；依据是 range(3) 只产生 0、1、2，均在 0..2 合法范围内。",
+          "alternatives": [
+            "若确实需要“多一次”的语义（例如打印一个哨兵），应显式判断 j < len(cells) 再访问，而不是直接下标。",
+            "若不需要下标，直接 for value in cells: print(value) 最简洁且天然不会越界。"
+          ],
+          "prevention": "写 range 时先明确“要几个元素”还是“最大下标是多少”：遍历全部元素用 range(len(seq)) 或直接 for x in seq；需要下标时可用 enumerate。改完后用最小样例（如长度 1 的列表）复查边界。",
+          "uncertainty": "实测来自受限 AST 解释器对当前快照的一次运行（空 stdin），与真实 CPython 的异常类型和输出一致，但未在 CPython 下单独验证；若后续代码依赖 j 的最终值，需注意循环结束后 j 的取值会随修改而变化。"
+        },
+        "patches": [],
+        "case_suggestions": [
+          {
+            "name": "三个格子全部打印",
+            "stdin": [],
+            "expected_stdout": "4\n9\n2\n",
+            "reason": "需求是依次打印全部格子的值，cells=[4,9,2]，故期望恰好三行 4、9、2，且不应出现异常。"
+          }
+        ]
+      },
+      "elapsed_ms": 14085,
+      "tool_names": [
+        "try_input",
+        "get_execution_result"
+      ]
+    },
+    {
+      "batch": "baseline",
+      "case": "meal-share",
+      "status": "accepted",
+      "workflow_mode": "native-tools",
+      "model": "deepseek-flash",
+      "model_turns": 2,
+      "usage": {
+        "prompt_tokens": 4377,
+        "completion_tokens": 780,
+        "total_tokens": 5157
+      },
+      "review": {
+        "explanation": "第 2 行用的是整除运算符 //，3 // 2 会向下取整得到 1，所以打印 1；要允许小数应改用真除法 /，得到 1.5。",
+        "hints": [
+          "先看第 2 行的运算符：// 是向下取整的整除，/ 才是真除法（结果为 float）。",
+          "最小修改：把第 2 行改成 return total / people，其余不动。",
+          "验证：用 share(3, 2) 应得 1.5；再试 share(10, 4) 应得 2.5，share(4, 2) 应得 2.0（float 形式）。"
+        ],
+        "citations": [
+          {
+            "path": "bill.py",
+            "line": 2,
+            "quote": "    return total // people"
+          },
+          {
+            "path": "bill.py",
+            "line": 4,
+            "quote": "print(share(3, 2))"
+          }
+        ],
+        "teaching": {
+          "summary": "// 是整除（向下取整），/ 是真除法（保留小数），两者结果类型和值都不同。",
+          "root_cause": "第 2 行 return total // people 对 3 和 2 做整除，3 // 2 向下取整为 1，小数部分被丢弃。",
+          "mechanism": "Python 中 a // b 返回 floor(a/b) 的整数（对正数即截断小数）；a / b 返回 float 精确商。工具实测：以空输入运行当前快照，share 收到 total=3、people=2，第 2 行返回值为 1，stdout 为 \"1\\n\"。",
+          "example": "推演（未实测）：把第 2 行改为 return total / people 后，share(3, 2) 返回 1.5，print 输出 1.5；依据是 / 返回精确浮点商。",
+          "alternatives": [
+            "若希望输出两位小数，可改为 print(f\"{share(3, 2):.2f}\")，但函数本身仍应返回 float。",
+            "若必须避免浮点误差（金额场景），可用 from decimal import Decimal 并做 Decimal(total) / Decimal(people)。"
+          ],
+          "prevention": "涉及金额、比例等需要小数的场景默认用 /；只有明确要“每人至少/向下取整”的整数分配时才用 //，并考虑余数如何处理。",
+          "uncertainty": "若业务要求保留两位小数或按分取整，还需额外用 round 或 decimal，当前需求只说“允许小数”，故只改运算符。"
+        },
+        "patches": [],
+        "case_suggestions": [
+          {
+            "name": "3元2人均分",
+            "stdin": [],
+            "expected_stdout": "1.5\n",
+            "reason": "需求“按人数均分、允许小数”，3/2=1.5，由真除法语义推出。"
+          },
+          {
+            "name": "10元4人均分",
+            "stdin": [],
+            "expected_stdout": "2.5\n",
+            "reason": "10/4=2.5，验证非整数商不被截断。"
+          }
+        ]
+      },
+      "elapsed_ms": 11731,
+      "tool_names": [
+        "try_input",
+        "search_teaching_notes"
+      ]
+    },
+    {
+      "batch": "baseline",
+      "case": "unknown-policy",
+      "status": "failed",
+      "failure_kind": "provider-connection",
+      "workflow_mode": "native-tools",
+      "model_turns": 1,
+      "usage": {
+        "prompt_tokens": 0,
+        "completion_tokens": 0,
+        "total_tokens": 0
+      },
+      "review": null,
+      "elapsed_ms": 15104,
+      "tool_names": []
+    },
+    {
+      "batch": "baseline",
+      "case": "zero-stock",
+      "status": "accepted",
+      "workflow_mode": "native-tools",
+      "model": "deepseek-flash",
+      "model_turns": 2,
+      "usage": {
+        "prompt_tokens": 4950,
+        "completion_tokens": 996,
+        "total_tokens": 5946
+      },
+      "review": {
+        "explanation": "输入 0 时 main.py 第 2 行把 0 传给 available(0, 12)，badge.py 第 4 行用 policy.py 的 present(0) 判断，而 present 返回 bool(0) 即 False，于是走到 badge.py 第 6 行返回备用值 12。根因是判断条件用了真值测试，而任务只把 None 视为缺失。",
+        "hints": [
+          "先看调用链：main.py:2 → badge.py:4 → policy.py:2，确认 0 在 present 里被 bool() 转成 False。",
+          "最小修改：把 badge.py 第 4 行改成 if recorded is not None:（或让 present 返回 qty is not None），保留 0 为有效记录。",
+          "复查：输入 0 应输出 0，输入空行/None 场景应输出 12；注意 main.py 用 int(input())，空行会抛 ValueError，需另行约定。\n\n注意：若改 present 的语义，要确认 policy.py 其他调用方是否依赖真值判断（当前项目内只有 badge.py 引用）。"
+        ],
+        "citations": [
+          {
+            "path": "main.py",
+            "line": 2,
+            "quote": "print(available(int(input()), 12))"
+          },
+          {
+            "path": "badge.py",
+            "line": 1,
+            "quote": "from policy import present as counted"
+          },
+          {
+            "path": "badge.py",
+            "line": 4,
+            "quote": "    if counted(recorded):"
+          },
+          {
+            "path": "badge.py",
+            "line": 6,
+            "quote": "    return backup"
+          },
+          {
+            "path": "policy.py",
+            "line": 2,
+            "quote": "    return bool(qty)"
+          }
+        ],
+        "teaching": {
+          "summary": "0 被当作“缺失”是因为判断走的是真值测试而不是 None 检查。",
+          "root_cause": "policy.present 用 bool(qty) 把 0 判为假，badge.available 据此返回 backup=12。",
+          "mechanism": "main.py 读入字符串 '0' 并 int() 成 0；available 收到 recorded=0、backup=12；present(0) 返回 False；条件为假，执行 return backup。",
+          "example": "工具实测（restricted-ast-interpreter，entry=main.py，stdin=['0']）：stdout 为 '12\\n'，事件显示 policy.py:2 返回 false、badge.py:4 分支 false、badge.py:6 返回 12。",
+          "alternatives": [
+            "改 badge.py:4 为 if recorded is not None:，不动 policy.py，影响面最小。",
+            "改 policy.py:2 为 return qty is not None，让 present 语义变为“非缺失”，但需确认其他调用方不依赖真值语义。",
+            "若确实需要区分“空输入”，可在 main.py 先判断空字符串再决定传 None，但这会改变现有输入约定，需与需求确认。"
+          ],
+          "prevention": "当“缺失”只指 None 时，用 is None / is not None 显式判断，避免 bool() 把 0、''、[] 一并吞掉；改完后用 0、正数、None 三类输入各测一次。",
+          "uncertainty": "未验证 None 路径：main.py 的 int(input()) 无法产生 None，因此“None 用备用值”的分支只能通过直接调用 available(None, 12) 验证，当前入口无法覆盖。"
+        },
+        "patches": [],
+        "case_suggestions": [
+          {
+            "name": "零库存保留",
+            "stdin": [
+              "0"
+            ],
+            "expected_stdout": "0\n",
+            "reason": "需求规定库存 0 是有效记录，只有 None 才用备用值，故应输出 0 而非 12。"
+          },
+          {
+            "name": "正数库存",
+            "stdin": [
+              "7"
+            ],
+            "expected_stdout": "7\n",
+            "reason": "非 None 的有效记录应原样返回。"
+          }
+        ]
+      },
+      "elapsed_ms": 12045,
+      "tool_names": [
+        "get_current_file",
+        "try_input"
+      ]
+    },
+    {
+      "batch": "candidate",
+      "case": "last-cell",
+      "status": "failed",
+      "failure_kind": "provider-connection",
+      "workflow_mode": "native-tools",
+      "model_turns": 1,
+      "usage": {
+        "prompt_tokens": 0,
+        "completion_tokens": 0,
+        "total_tokens": 0
+      },
+      "review": null,
+      "elapsed_ms": 17562,
+      "tool_names": []
+    },
+    {
+      "batch": "candidate-recheck",
+      "case": "early-sum",
+      "status": "accepted",
+      "workflow_mode": "native-tools",
+      "model": "deepseek-flash",
+      "model_turns": 2,
+      "usage": {
+        "prompt_tokens": 5194,
+        "completion_tokens": 971,
+        "total_tokens": 6165
+      },
+      "review": {
+        "explanation": "第 5 行 `return total` 的缩进在 `for` 循环体内，所以第一次循环（amount=2）累加完就立刻返回 2，7 根本没被加。实测（try_input，入口 totals.py，无 stdin）输出为 `2`，事件显示第 4 行把 total 变成 2 后，第 5 行就 return-value=2。",
+        "hints": [
+          "先看第 3—5 行的缩进层级：`return` 与 `total += amount` 同级，都在循环体内，因此循环只跑一轮就退出。",
+          "需要保留的是第 1 行函数定义、第 2 行 `total = 0` 初值、第 3 行遍历、第 4 行累加；只有第 5 行的缩进位置需要调整到与 `for` 同级（循环结束后再返回）。",
+          "改完后自己预测并验证：`credits([2, 7])` 应为 9，`credits([])` 应为 0（循环体一次都不执行，直接返回初值 0）。"
+        ],
+        "citations": [
+          {
+            "path": "totals.py",
+            "line": 3,
+            "quote": "    for amount in items:"
+          },
+          {
+            "path": "totals.py",
+            "line": 4,
+            "quote": "        total += amount"
+          },
+          {
+            "path": "totals.py",
+            "line": 5,
+            "quote": "        return total"
+          },
+          {
+            "path": "totals.py",
+            "line": 2,
+            "quote": "    total = 0"
+          },
+          {
+            "path": "totals.py",
+            "line": 7,
+            "quote": "print(credits([2, 7]))"
+          }
+        ],
+        "teaching": {
+          "summary": "累加逻辑本身没错，错的是 `return` 的缩进层级：它被写进了循环体，导致函数在第一次迭代后就结束。",
+          "root_cause": "Python 用缩进决定语句归属。第 5 行缩进 8 个空格，与第 4 行 `total += amount` 同属 `for` 循环体，所以每次迭代都会执行 return，第一次就返回了。",
+          "mechanism": "实测轨迹：第 2 行 total=0；第 3 行 amount=2；第 4 行 total=2；第 5 行 return-value=2，函数返回，7 未被访问。若 return 移到循环外（缩进 4 空格），循环会完整跑完再返回总和。",
+          "example": "推演（非实测）：把第 5 行缩进改为 4 空格后，`credits([2, 7])` 依次 total=2、total=9，返回 9；`credits([])` 循环体不执行，返回初值 0。当前代码实测 `credits([2, 7])` 输出 2。",
+          "alternatives": [
+            "也可以改用内置 `sum(items)`，空列表自然返回 0，但会丢掉手写累加的练习目的。",
+            "若想保留循环写法，可把 return 放在函数最后一行并缩进 4 空格，其余四行不动。"
+          ],
+          "prevention": "写循环累加时，先确定“循环内做什么、循环后做什么”，再统一缩进；用空列表和单元素列表各测一次，能立刻暴露 return 位置错误。",
+          "uncertainty": "空列表返回 0 依赖第 2 行 `total = 0` 保留在循环外；若把初值也放进循环或改成 `total = items[0]`，空列表会出错（空序列负下标/下标越界）。"
+        },
+        "patches": [],
+        "case_suggestions": [
+          {
+            "name": "两个数求和",
+            "stdin": [],
+            "expected_stdout": "9\n",
+            "reason": "需求“所有积分总和”，[2, 7] 的总和为 9；当前代码输出 2 属缺陷。"
+          },
+          {
+            "name": "空列表",
+            "stdin": [],
+            "expected_stdout": "0\n",
+            "reason": "需求明确“空列表为 0”，循环不执行时应返回初值 0。"
+          }
+        ]
+      },
+      "elapsed_ms": 11738,
+      "tool_names": [
+        "get_current_file",
+        "try_input"
+      ]
+    },
+    {
+      "batch": "candidate-recheck",
+      "case": "fee-control",
+      "status": "accepted",
+      "workflow_mode": "native-tools",
+      "model": "deepseek-flash",
+      "model_turns": 1,
+      "usage": {
+        "prompt_tokens": 2353,
+        "completion_tokens": 615,
+        "total_tokens": 2968
+      },
+      "review": {
+        "explanation": "当前实现第 2 行用 `items >= 3` 判断，恰好 3 件时条件成立、返回 0，符合“三件及以上免运费”的要求；第 6 行 `print(delivery_fee(3))` 正是验证这一边界的位置。",
+        "hints": [
+          "先看第 2 行的比较运算符：`>=` 与 `>` 在输入 3 时结果不同，这是边界的关键。",
+          "请先预测 `delivery_fee(3)` 和 `delivery_fee(2)` 各返回什么，再对照第 3、4 行的 return 值。",
+          "若预测与第 6 行实际打印一致，就说明实现无需改动，保留即可。"
+        ],
+        "citations": [
+          {
+            "path": "delivery.py",
+            "line": 2,
+            "quote": "    if items >= 3:"
+          },
+          {
+            "path": "delivery.py",
+            "line": 3,
+            "quote": "        return 0"
+          },
+          {
+            "path": "delivery.py",
+            "line": 4,
+            "quote": "    return 6"
+          },
+          {
+            "path": "delivery.py",
+            "line": 6,
+            "quote": "print(delivery_fee(3))"
+          }
+        ],
+        "teaching": {
+          "summary": "需求是“≥3 免运费，<3 收 6”，第 2 行的 `>=` 恰好覆盖了“等于 3”这一边界，因此实现成立。",
+          "root_cause": "边界条件由第 2 行的比较运算符决定：`items >= 3` 在 items 为 3 时为真，走第 3 行返回 0；为 2 时为假，落到第 4 行返回 6。",
+          "mechanism": "函数按顺序执行：先判断第 2 行条件，真则第 3 行 return 0 提前结束，否则执行第 4 行 return 6。",
+          "example": "推演（未实测）：`delivery_fee(3)` → 第 2 行 3>=3 为真 → 返回 0；`delivery_fee(2)` → 2>=3 为假 → 返回 6。预期值来自需求“三件及以上免运费、少于三件运费 6”。",
+          "alternatives": [
+            "若需求改为“超过三件才免运费”，则第 2 行应改为 `items > 3`，此时 3 件收 6。",
+            "可补充 `print(delivery_fee(2))` 与 `print(delivery_fee(4))` 一起观察边界两侧。"
+          ],
+          "prevention": "改边界需求时，先列出 2、3、4 三个输入，逐一对照比较运算符，确认“等于”落在哪一侧。",
+          "uncertainty": "未运行代码，以上为静态推演；若 items 可能为非整数或负数，需求未说明，需另行确认。"
+        },
+        "patches": [],
+        "case_suggestions": []
+      },
+      "elapsed_ms": 8543,
+      "tool_names": []
+    },
+    {
+      "batch": "candidate-recheck",
+      "case": "last-cell",
+      "status": "accepted",
+      "workflow_mode": "native-tools",
+      "model": "deepseek-flash",
+      "model_turns": 3,
+      "usage": {
+        "prompt_tokens": 6530,
+        "completion_tokens": 836,
+        "total_tokens": 7366
+      },
+      "review": {
+        "explanation": "第 2 行 `range(len(cells) + 1)` 让 j 取到 0、1、2、3，而 `cells` 只有 3 个元素，合法下标最大是 2；所以第 3 行在 j=3 时越界。实测（同一版本、无输入）先打印 4、9、2，随后在第 3 行抛 IndexError: list index out of range。",
+        "hints": [
+          "先数一下 `cells` 的长度：`len(cells)` 是 3，合法下标是 0、1、2；再看 `range(len(cells) + 1)` 会生成哪些 j。",
+          "动手前先预测：把第 2 行改成 `range(len(cells))` 后，j 依次是什么、会打印几行？再运行核对 stdout 是否正好是 4、9、2 且无异常。",
+          "复查时看第 3 行报错位置：错误发生在 j=3 的 `cells[3]`，不是前三次打印。"
+        ],
+        "citations": [
+          {
+            "path": "grid.py",
+            "line": 1,
+            "quote": "cells = [4, 9, 2]"
+          },
+          {
+            "path": "grid.py",
+            "line": 2,
+            "quote": "for j in range(len(cells) + 1):"
+          },
+          {
+            "path": "grid.py",
+            "line": 3,
+            "quote": "    print(cells[j])"
+          }
+        ],
+        "teaching": {
+          "summary": "静态看：`len(cells)` 为 3，`range(4)` 产生 0..3，而合法下标只到 2，因此必然在最后一次迭代越界。实测（restricted-ast-interpreter，无输入）stdout 为 `4\\n9\\n2\\n`，随后第 3 行 IndexError。",
+          "root_cause": "循环上界多加了 1：`range(len(cells) + 1)` 比元素个数多迭代一次，最后一次 j=3 超出下标范围。",
+          "mechanism": "`range(n)` 生成 0 到 n−1；这里 n=len(cells)+1=4，所以 j 最大为 3。`cells[3]` 对长度 3 的列表越界，抛出 IndexError，循环中断，因此只打印了前三个值。",
+          "example": "推演：若第 2 行为 `range(len(cells))`，j 依次为 0、1、2，输出 4、9、2，无异常。实测当前代码：输出 4、9、2 后在第 3 行报 IndexError（来自 try_input 运行结果）。",
+          "alternatives": [
+            "若确实需要多访问一个位置，应显式处理越界（如判断 `j < len(cells)`），而不是直接加 1。",
+            "也可用 `enumerate(cells)` 同时拿到下标和值，避免手写下标范围。"
+          ],
+          "prevention": "遍历序列优先用 `for v in cells:` 或 `for j in range(len(cells)):`；写 `+1` 前先确认下标上界是 n−1。",
+          "uncertainty": "未运行修改后的版本；`range(len(cells))` 的预期输出是按 Python 下标规则推演，需你改后实测确认。"
+        },
+        "patches": [],
+        "case_suggestions": []
+      },
+      "elapsed_ms": 15646,
+      "tool_names": [
+        "get_current_file",
+        "get_execution_result",
+        "try_input"
+      ]
+    },
+    {
+      "batch": "candidate-recheck",
+      "case": "meal-share",
+      "status": "accepted",
+      "workflow_mode": "native-tools",
+      "model": "deepseek-flash",
+      "model_turns": 1,
+      "usage": {
+        "prompt_tokens": 2281,
+        "completion_tokens": 572,
+        "total_tokens": 2853
+      },
+      "review": {
+        "explanation": "第 2 行 `return total // people` 用的是整除（向下取整）运算符，3 // 2 得到 1，余数 1 被直接丢弃，所以看到 1。要允许小数，应改用真除法 `/`。",
+        "hints": [
+          "先看第 2 行的运算符：`//` 是向下取整的整除，`/` 才是真除法；可以先用 `print(3 // 2, 3 / 2)` 在解释器里对比两者。",
+          "最小修改：把第 2 行的 `//` 换成 `/`，其余不动。",
+          "改完后用 `share(3, 2)` 复查，预期输出 `1.5`；再试 `share(10, 4)` 预期 `2.5`，确认不再丢余数。"
+        ],
+        "citations": [
+          {
+            "path": "bill.py",
+            "line": 2,
+            "quote": "    return total // people"
+          },
+          {
+            "path": "bill.py",
+            "line": 4,
+            "quote": "print(share(3, 2))"
+          }
+        ],
+        "teaching": {
+          "summary": "`//` 是整除，结果向下取整为整数；`/` 是真除法，结果保留小数。当前代码用 `//`，所以 3 元 2 人分只剩 1。",
+          "root_cause": "第 2 行选错了除法运算符，整除把余数 1 截掉了，与“允许小数”的需求不符。",
+          "mechanism": "Python 中 `a // b` 返回不超过真实商的最大整数（对正数即截去小数部分），`a / b` 返回浮点商。3 // 2 → 1，3 / 2 → 1.5。",
+          "example": "推演（未实测）：把第 2 行改为 `return total / people` 后，`share(3, 2)` 应输出 `1.5`，`share(10, 4)` 应输出 `2.5`；依据是 `/` 返回真商。",
+          "alternatives": [
+            "若希望结果始终是精确小数而非浮点误差，可用 `from decimal import Decimal` 后 `Decimal(total) / Decimal(people)`。",
+            "若既要整数份又要余数，可返回 `divmod(total, people)`。"
+          ],
+          "prevention": "写除法前先问“要不要余数/小数”：要小数用 `/`，要整数份数用 `//`，要余数用 `%`。",
+          "uncertainty": "若需求其实要求“每人金额保留两位小数”，还需额外用 `round(..., 2)`；当前需求只说允许小数，故只改运算符。"
+        },
+        "patches": [],
+        "case_suggestions": []
+      },
+      "elapsed_ms": 7444,
+      "tool_names": []
+    },
+    {
+      "batch": "candidate-recheck",
+      "case": "unknown-policy",
+      "status": "accepted",
+      "workflow_mode": "native-tools",
+      "model": "deepseek-flash",
+      "model_turns": 1,
+      "usage": {
+        "prompt_tokens": 2315,
+        "completion_tokens": 687,
+        "total_tokens": 3002
+      },
+      "review": {
+        "explanation": "当前代码第 2 行用的是严格大于 `score > 80`，所以 80 分不满足条件，会落到第 4 行返回 'B'。但“80 分该给 A 还是 B”属于评分规则，代码本身无法证明哪个正确——需要你确认需求里 A 的门槛是“≥80”还是“>80”。",
+        "hints": [
+          "先预测：调用 `level(80)` 时，第 2 行 `score > 80` 的真假是什么？据此第 3 行会不会执行？可验证位置是第 2 行的比较和第 4 行的兜底 return。",
+          "再预测一个边界对照：`level(81)` 与 `level(80)` 分别返回什么？如果两者不同，说明分界点落在 80 与 81 之间。",
+          "判断规则只能来自需求：若评分表写“80 分及以上为 A”，第 2 行应改为 `score >= 80`；若写“高于 80 才是 A”，现有代码就是对的。改完再复查 79/80/81 三个输入。"
+        ],
+        "citations": [
+          {
+            "path": "level.py",
+            "line": 2,
+            "quote": "    if score > 80:"
+          },
+          {
+            "path": "level.py",
+            "line": 3,
+            "quote": "        return 'A'"
+          },
+          {
+            "path": "level.py",
+            "line": 4,
+            "quote": "    return 'B'"
+          },
+          {
+            "path": "level.py",
+            "line": 6,
+            "quote": "print(level(80))"
+          }
+        ],
+        "teaching": {
+          "summary": "代码只表达了一种约定：A 的条件是“严格大于 80”。80 分返回 'B' 是这个约定的必然结果，不是 bug，除非需求说 80 应属 A。",
+          "root_cause": "分界判断用的是 `>` 而非 `>=`，因此 80 这个端点被排除在 A 之外，落入第 4 行的默认分支。",
+          "mechanism": "`score > 80` 在 score 为 80 时求值为 False，if 块被跳过，函数继续执行到第 4 行 `return 'B'`；只有 81 及以上才进入第 3 行。",
+          "example": "推演（未执行）：`level(80)` → 第 2 行 False → 返回 'B'；`level(81)` → True → 返回 'A'。预期值依据是第 2 行的比较运算符语义，而非运行输出。",
+          "alternatives": [
+            "若规则是“80 及以上为 A”，把第 2 行改为 `score >= 80`，其余不变。",
+            "若规则是“90 以上为 A、80 以上为 B”，则需要新增一个分支，而不是只改比较符。"
+          ],
+          "prevention": "写分数段判断时，先把每个区间的开闭写清楚（如 [0,60)、[60,80)、[80,100]），再逐条翻译成 `>=`/`<`，并用端点值各测一次。",
+          "uncertainty": "老师未给评分表，因此无法从代码或运行结果判定 80 应归 A 还是 B；这需要你向老师确认或查看作业说明。"
+        },
+        "patches": [],
+        "case_suggestions": []
+      },
+      "elapsed_ms": 7323,
+      "tool_names": []
+    },
+    {
+      "batch": "candidate-recheck",
+      "case": "zero-stock",
+      "status": "failed",
+      "failure_kind": "provider-connection",
+      "workflow_mode": "native-tools",
+      "model": "deepseek-flash",
+      "model_turns": 3,
+      "usage": {
+        "prompt_tokens": 5101,
+        "completion_tokens": 209,
+        "total_tokens": 5310
+      },
+      "review": null,
+      "elapsed_ms": 25692,
+      "tool_names": [
+        "get_current_file",
+        "get_current_file",
+        "try_input",
+        "try_input"
+      ]
+    }
+  ],
+  "vision": [
+    {
+      "batch": "candidate",
+      "case": "branch-diagram",
+      "status": 502,
+      "elapsed_ms": 2233,
+      "reading": {
+        "detail": "视觉服务未返回可用的结构化识读结果（ValidationError）。请核对模型是否支持图片。"
+      }
+    },
+    {
+      "batch": "candidate",
+      "case": "square-task",
+      "status": 200,
+      "elapsed_ms": 2665,
+      "reading": {
+        "task": "Read one integer n. Print n squared.",
+        "uncertain": "",
+        "locations": [],
+        "samples": [
+          {
+            "name": "Sample",
+            "stdin": [
+              "3"
+            ],
+            "expected_stdout": "9"
+          }
+        ],
+        "model": "qwen3-vl-plus",
+        "source": "vision-model"
+      }
+    },
+    {
+      "batch": "vision-recheck",
+      "case": "branch-diagram",
+      "status": 200,
+      "elapsed_ms": 3048,
+      "reading": {
+        "task": "读入一个整数 n，判断其是否为 0；若是则输出 'zero'，否则输出 'other'",
+        "uncertain": "",
+        "decisions": [
+          {
+            "condition": "n == 0 ?",
+            "when_true": "Print \"zero\"",
+            "when_false": "Print \"other\""
+          }
+        ],
+        "model": "qwen3-vl-plus",
+        "source": "vision-model"
+      }
+    },
+    {
+      "batch": "vision-recheck",
+      "case": "square-task",
+      "status": 200,
+      "elapsed_ms": 4966,
+      "reading": {
+        "task": "Read one integer n. Print n squared.",
+        "uncertain": "",
+        "locations": [],
+        "samples": [
+          {
+            "name": "sample",
+            "stdin": [
+              "3"
+            ],
+            "expected_stdout": "9"
+          }
+        ],
+        "model": "qwen3-vl-plus",
+        "source": "vision-model"
+      }
+    }
+  ],
+  "rag": [
+    {
+      "batch": "ablation",
+      "case": "meter-two-reads",
+      "arm": "off",
+      "knowledge_topics": [],
+      "status": "failed",
+      "failure_kind": "provider-connection",
+      "review": null
+    },
+    {
+      "batch": "ablation",
+      "case": "meter-two-reads",
+      "arm": "on",
+      "knowledge_topics": [
+        "迭代器耗尽",
+        "print 分隔和结束",
+        "int 基数解析"
+      ],
+      "status": "failed",
+      "failure_kind": "provider-connection",
+      "review": null
+    },
+    {
+      "batch": "ablation",
+      "case": "relay-trays",
+      "arm": "off",
+      "knowledge_topics": [],
+      "status": "failed",
+      "failure_kind": "provider-connection",
+      "review": null
+    },
+    {
+      "batch": "ablation",
+      "case": "relay-trays",
+      "arm": "on",
+      "knowledge_topics": [
+        "列表重复与别名",
+        "步长抽样",
+        "print 分隔和结束"
+      ],
+      "status": "failed",
+      "failure_kind": "provider-connection",
+      "review": null
+    },
+    {
+      "batch": "ablation",
+      "case": "roster-two-visits",
+      "arm": "off",
+      "knowledge_topics": [],
+      "status": "accepted",
+      "review": {
+        "explanation": "第 1 行的默认参数 `bag=[]` 只在函数定义时创建一次，所以第 5、6 行两次省略册子的调用共用同一个列表，第二次 `len` 自然是 2。要让省略时每次新建、传入时用原册，把默认值改成 `None` 并在函数体内按需新建即可。",
+        "hints": [
+          "先看第 1 行默认值：`[]` 是定义期求值，属于可变默认参数陷阱；第 2 行 `append` 会持续修改这个共享列表。",
+          "最小改法：`def record(tag, bag=None):`，函数体开头加 `if bag is None: bag = []`，再保留 `bag.append(tag)` 和 `return len(bag)`。",
+          "复查两类调用：连续两次 `record('red')`、`record('blue')` 应各返回 1；`my_bag=[]; record('gold', my_bag)` 应返回 1 且 `len(my_bag)==1`，说明写入了原册。"
+        ],
+        "citations": [
+          {
+            "path": "roster.py",
+            "line": 1,
+            "quote": "def record(tag, bag=[]):"
+          },
+          {
+            "path": "roster.py",
+            "line": 2,
+            "quote": "    bag.append(tag)"
+          },
+          {
+            "path": "roster.py",
+            "line": 3,
+            "quote": "    return len(bag)"
+          },
+          {
+            "path": "roster.py",
+            "line": 5,
+            "quote": "print(record('red'))"
+          },
+          {
+            "path": "roster.py",
+            "line": 6,
+            "quote": "print(record('blue'))"
+          },
+          {
+            "path": "roster.py",
+            "line": 7,
+            "quote": "my_bag = []"
+          },
+          {
+            "path": "roster.py",
+            "line": 8,
+            "quote": "print(record('gold', my_bag), len(my_bag))"
+          }
+        ],
+        "teaching": {
+          "summary": "可变默认参数在定义时只创建一次，导致省略册子的多次调用共享同一列表。",
+          "root_cause": "第 1 行 `bag=[]` 是函数对象属性 `record.__defaults__` 中的同一个列表对象，第 2 行每次 `append` 都改它，所以第 6 行看到的是第 5 行追加后的长度。",
+          "mechanism": "调用时若未传 `bag`，形参绑定到那个共享默认列表；若显式传入 `my_bag`，形参绑定到调用者列表，因此第 8 行会写入 `my_bag`。改成 `None` 哨兵后，只有省略时才在函数体内新建列表，传入时保持原对象。",
+          "example": "推演（未运行）：改后 `record('red')` 返回 1，`record('blue')` 返回 1；`my_bag=[]` 后 `record('gold', my_bag)` 返回 1，且 `len(my_bag)` 为 1。依据是每次省略调用都执行 `bag=[]` 新建，而显式传入时不进入该分支。",
+          "alternatives": [
+            "若确实需要跨调用累积，可保留共享列表但显式命名模块级列表，避免隐式默认值。",
+            "也可用 `bag=None` 加 `bag = [] if bag is None else bag` 的单行写法，语义相同。"
+          ],
+          "prevention": "默认参数避免使用 `[]`、`{}`、`set()` 等可变对象；用 `None` 哨兵并在函数体内初始化，或改用不可变默认值。",
+          "uncertainty": "未实际运行当前文件；上述输出为按 Python 默认参数语义的推演。若项目还依赖 `record.__defaults__` 或跨调用累积行为，需要另行确认需求。"
+        },
+        "patches": [],
+        "case_suggestions": []
+      },
+      "usage": {
+        "prompt_tokens": 1026,
+        "completion_tokens": 911,
+        "total_tokens": 1937
+      },
+      "model": "deepseek-flash"
+    },
+    {
+      "batch": "ablation",
+      "case": "roster-two-visits",
+      "arm": "on",
+      "knowledge_topics": [
+        "可变默认参数",
+        "print 分隔和结束",
+        "隐式返回 None"
+      ],
+      "status": "failed",
+      "failure_kind": "provider-connection",
+      "review": null
+    },
+    {
+      "batch": "ablation",
+      "case": "three-station-names",
+      "arm": "off",
+      "knowledge_topics": [],
+      "status": "failed",
+      "failure_kind": "provider-connection",
+      "review": null
+    },
+    {
+      "batch": "ablation",
+      "case": "three-station-names",
+      "arm": "on",
+      "knowledge_topics": [
+        "split 显式分隔符",
+        "split 连续空白",
+        "expandtabs 列位置"
+      ],
+      "status": "failed",
+      "failure_kind": "provider-connection",
+      "review": null
+    },
+    {
+      "batch": "ablation-retest",
+      "case": "meter-two-reads",
+      "arm": "off",
+      "knowledge_topics": [],
+      "status": "failed",
+      "failure_kind": "provider-connection",
+      "review": null
+    },
+    {
+      "batch": "ablation-retest",
+      "case": "meter-two-reads",
+      "arm": "on",
+      "knowledge_topics": [
+        "迭代器耗尽",
+        "print 分隔和结束",
+        "int 基数解析"
+      ],
+      "status": "failed",
+      "failure_kind": "provider-connection",
+      "review": null
+    },
+    {
+      "batch": "ablation-retest",
+      "case": "relay-trays",
+      "arm": "off",
+      "knowledge_topics": [],
+      "status": "failed",
+      "failure_kind": "provider-connection",
+      "review": null
+    },
+    {
+      "batch": "ablation-retest",
+      "case": "relay-trays",
+      "arm": "on",
+      "knowledge_topics": [
+        "列表重复与别名",
+        "步长抽样",
+        "print 分隔和结束"
+      ],
+      "status": "failed",
+      "failure_kind": "provider-connection",
+      "review": null
+    },
+    {
+      "batch": "ablation-retest",
+      "case": "roster-two-visits",
+      "arm": "off",
+      "knowledge_topics": [],
+      "status": "accepted",
+      "review": {
+        "explanation": "第 1 行的默认参数 `bag=[]` 只在函数定义时创建一次，之后每次省略参数都复用同一个列表，所以第 6 行 `record('blue')` 追加到与第 5 行相同的列表，返回 2 而不是 1。第 8 行显式传入 `my_bag`，不受影响，仍返回 1。",
+        "hints": [
+          "先看第 1 行默认值：可变对象作默认参数会在定义时求值一次，被所有省略参数的调用共享。",
+          "最小改法：把默认值改为 `None`，在函数体内 `if bag is None: bag = []`，再 `bag.append(tag)`。",
+          "复查：连续两次省略参数应分别返回 1、1；传入 `my_bag` 后应返回 1 且 `len(my_bag)` 为 1。"
+        ],
+        "citations": [
+          {
+            "path": "roster.py",
+            "line": 1,
+            "quote": "def record(tag, bag=[]):"
+          },
+          {
+            "path": "roster.py",
+            "line": 2,
+            "quote": "    bag.append(tag)"
+          },
+          {
+            "path": "roster.py",
+            "line": 3,
+            "quote": "    return len(bag)"
+          },
+          {
+            "path": "roster.py",
+            "line": 5,
+            "quote": "print(record('red'))"
+          },
+          {
+            "path": "roster.py",
+            "line": 6,
+            "quote": "print(record('blue'))"
+          },
+          {
+            "path": "roster.py",
+            "line": 7,
+            "quote": "my_bag = []"
+          },
+          {
+            "path": "roster.py",
+            "line": 8,
+            "quote": "print(record('gold', my_bag), len(my_bag))"
+          }
+        ],
+        "teaching": {
+          "summary": "默认参数在函数定义时求值一次，可变默认值会被所有省略该参数的调用共享。",
+          "root_cause": "第 1 行的 `bag=[]` 是定义时创建的单个列表对象，第 5、6 行两次调用都绑定到它。",
+          "mechanism": "第 5 行追加 'red' 后长度为 1；第 6 行在同一列表追加 'blue'，长度变 2。第 8 行传入新列表 `my_bag`，因此独立计数为 1。",
+          "example": "推演（未运行）：改后 `record('red')`→1，`record('blue')`→1，`record('gold', my_bag)`→1 且 `len(my_bag)`→1。依据是每次省略参数时函数体内新建列表。",
+          "alternatives": [
+            "若希望省略参数时共享同一册子（累积计数），则现有行为是预期的，只需在注释中说明；但按你的需求应改为每次新建。"
+          ],
+          "prevention": "默认值用 `None` 作哨兵，在函数体内创建可变对象；或用 `bag=None` 加类型注解提示。",
+          "uncertainty": "当前未运行代码，以上输出为按语言规则推演；实际运行请用 try_input 验证。"
+        },
+        "patches": [],
+        "case_suggestions": [
+          {
+            "name": "省略参数两次各自新建",
+            "stdin": [],
+            "expected_stdout": "1\n1\n1 1\n",
+            "reason": "需求：每次省略报名册都应新建一册，故两次省略调用各返回 1；传入 my_bag 时登记在原册，返回 1 且长度为 1。"
+          }
+        ]
+      },
+      "usage": {
+        "prompt_tokens": 1026,
+        "completion_tokens": 900,
+        "total_tokens": 1926
+      },
+      "model": "deepseek-flash"
+    },
+    {
+      "batch": "ablation-retest",
+      "case": "roster-two-visits",
+      "arm": "on",
+      "knowledge_topics": [
+        "可变默认参数",
+        "print 分隔和结束",
+        "隐式返回 None"
+      ],
+      "status": "failed",
+      "failure_kind": "provider-connection",
+      "review": null
+    },
+    {
+      "batch": "ablation-retest",
+      "case": "three-station-names",
+      "arm": "off",
+      "knowledge_topics": [],
+      "status": "failed",
+      "failure_kind": "provider-connection",
+      "review": null
+    },
+    {
+      "batch": "ablation-retest",
+      "case": "three-station-names",
+      "arm": "on",
+      "knowledge_topics": [
+        "split 显式分隔符",
+        "split 连续空白",
+        "expandtabs 列位置"
+      ],
+      "status": "failed",
+      "failure_kind": "provider-connection",
+      "review": null
+    },
+    {
+      "batch": "ablation-system-proxy",
+      "case": "meter-two-reads",
+      "arm": "off",
+      "knowledge_topics": [],
+      "status": "accepted",
+      "review": {
+        "explanation": "第 2 行 `sum(samples)` 已经把 `map` 迭代器耗尽，所以第 3 行再 `list(samples)` 时迭代器已空，得到 `[]`。总量 12 是对的，读数丢失是迭代器一次性消费导致的。",
+        "hints": [
+          "先确认 `map` 返回的是迭代器而非列表：`sum` 内部会遍历它，遍历完就空了。",
+          "最小改法：第 1 行改成 `samples = list(map(int, ['7', '1', '4']))`，这样 `sum` 和 `list` 都能重复遍历。",
+          "改后运行应打印 `12 [7, 1, 4]`，总量和原顺序读数都在。"
+        ],
+        "citations": [
+          {
+            "path": "meter.py",
+            "line": 1,
+            "quote": "samples = map(int, ['7', '1', '4'])"
+          },
+          {
+            "path": "meter.py",
+            "line": 2,
+            "quote": "energy = sum(samples)"
+          },
+          {
+            "path": "meter.py",
+            "line": 3,
+            "quote": "print(energy, list(samples))"
+          }
+        ],
+        "teaching": {
+          "summary": "`map` 返回一次性迭代器，`sum` 消费后 `list` 只能拿到空序列。",
+          "root_cause": "第 1 行 `map(...)` 是惰性迭代器，不是可重复遍历的容器。",
+          "mechanism": "第 2 行 `sum(samples)` 逐个取出 7、1、4 累加得 12，迭代器到达末尾；第 3 行 `list(samples)` 再迭代时已无元素，返回 `[]`。",
+          "example": "推演：若第 1 行为 `list(map(int, ...))`，`sum` 得 12，`list` 得 `[7, 1, 4]`，输出 `12 [7, 1, 4]`。此为静态推演，未实际运行。",
+          "alternatives": [
+            "保留第 1 行不变，改为第 2 行前先 `readings = list(samples)`，再用 `sum(readings)` 和 `print(energy, readings)`。",
+            "用 `itertools.tee` 复制迭代器，但对此简单场景不如直接 `list` 清晰。"
+          ],
+          "prevention": "需要多次遍历时，尽早把迭代器物化为 `list` 或 `tuple`；或先 `list(samples)` 存一份再求和。",
+          "uncertainty": "未运行验证；结论基于 Python 迭代器语义与所给三行源码。"
+        },
+        "patches": [],
+        "case_suggestions": []
+      },
+      "usage": {
+        "prompt_tokens": 898,
+        "completion_tokens": 684,
+        "total_tokens": 1582
+      },
+      "model": "deepseek-flash"
+    },
+    {
+      "batch": "ablation-system-proxy",
+      "case": "meter-two-reads",
+      "arm": "on",
+      "knowledge_topics": [
+        "迭代器耗尽",
+        "print 分隔和结束",
+        "int 基数解析"
+      ],
+      "status": "failed",
+      "failure_kind": "provider-connection",
+      "review": null
+    },
+    {
+      "batch": "ablation-system-proxy",
+      "case": "relay-trays",
+      "arm": "off",
+      "knowledge_topics": [],
+      "status": "accepted",
+      "review": {
+        "explanation": "第 1 行 `trays = [[0, 0]] * 3` 只创建了一个内层列表，然后让三个槽位都指向它；所以第 2 行 `trays[1][0] = 7` 改的是这个共享列表，三处都看到 7。第 4 行 `trays[1] = [4, 5]` 只是把中间槽位换成新列表，左右两个槽位仍指向原来那个被改成 `[7, 0]` 的列表，因此第二次打印仍是 7、4、7。",
+        "hints": [
+          "先确认第 1 行三个元素是不是同一个对象：可以打印 `[id(t) for t in trays]`，修复前三个 id 相同。",
+          "最小修改是把第 1 行改成独立列表，例如 `trays = [[0, 0] for _ in range(3)]`；这样第 2 行只改中间托盘。",
+          "复查：修复后第一次打印应为 `0 7 0`，第二次打印应为 `0 4 0`，且三个 id 互不相同。"
+        ],
+        "citations": [
+          {
+            "path": "relay.py",
+            "line": 1,
+            "quote": "trays = [[0, 0]] * 3"
+          },
+          {
+            "path": "relay.py",
+            "line": 2,
+            "quote": "trays[1][0] = 7"
+          },
+          {
+            "path": "relay.py",
+            "line": 3,
+            "quote": "print(trays[0][0], trays[1][0], trays[2][0])"
+          },
+          {
+            "path": "relay.py",
+            "line": 4,
+            "quote": "trays[1] = [4, 5]"
+          },
+          {
+            "path": "relay.py",
+            "line": 5,
+            "quote": "print(trays[0][0], trays[1][0], trays[2][0])"
+          }
+        ],
+        "teaching": {
+          "summary": "`* 3` 复制的是对同一个内层列表的引用，不是三个独立列表；第 4 行只替换了外层的一个槽位，没有替换左右槽位共享的那个列表。",
+          "root_cause": "第 1 行先构造一个 `[0, 0]`，再用序列重复把同一个对象的引用放进三个位置。",
+          "mechanism": "第 2 行通过 `trays[1]` 找到共享列表并改其第 0 个元素，所以 `trays[0]`、`trays[2]` 也看到 7。第 4 行给 `trays[1]` 赋一个新列表，只改变外层第 1 个槽位的指向；`trays[0]` 和 `trays[2]` 仍指向旧列表 `[7, 0]`，故第二次打印为 7、4、7。",
+          "example": "推演（未运行）：修复前两次打印依次为 `7 7 7` 和 `7 4 7`；把第 1 行改为列表推导后，依次为 `0 7 0` 和 `0 4 0`。预期依据是每个槽位持有独立内层列表。",
+          "alternatives": [
+            "若确实想共享同一列表，保留 `* 3` 是合理的，但此时应把三个槽位视为同一托盘，不应期望分别写入。",
+            "也可写成 `trays = [[0, 0], [0, 0], [0, 0]]`，效果与列表推导相同但更直白。"
+          ],
+          "prevention": "需要多个可变子容器时，用列表推导或显式逐个构造，避免对含可变元素的列表做 `* n`；可用 `id()` 或修改一个元素后检查其他元素来验证独立性。",
+          "uncertainty": "当前未运行代码，打印值由 Python 引用语义推演；若实际输出不同，请以同版本运行结果为准。"
+        },
+        "patches": [],
+        "case_suggestions": []
+      },
+      "usage": {
+        "prompt_tokens": 985,
+        "completion_tokens": 911,
+        "total_tokens": 1896
+      },
+      "model": "deepseek-flash"
+    },
+    {
+      "batch": "ablation-system-proxy",
+      "case": "relay-trays",
+      "arm": "on",
+      "knowledge_topics": [
+        "列表重复与别名",
+        "步长抽样",
+        "print 分隔和结束"
+      ],
+      "status": "accepted",
+      "review": {
+        "explanation": "第 1 行 `[[0, 0]] * 3` 只复制了同一个内层列表的引用，三个槽位指向同一对象；所以第 2 行 `trays[1][0] = 7` 改的是共享列表，三处都变 7。第 4 行 `trays[1] = [4, 5]` 只是把中间槽位换成新列表，左右槽位仍指向原来那个被改成 `[7, 0]` 的列表，所以第 5 行打印 `7 4 7`。",
+        "hints": [
+          "先看第 1 行：`* 3` 重复的是引用，不是内层列表的独立副本；用 `id(trays[0]) == id(trays[1])` 可确认三者同一对象。",
+          "最小修复：把第 1 行改成 `trays = [[0, 0] for _ in range(3)]`，每个槽位得到独立列表。",
+          "复查：修复后第 3 行应打印 `0 7 0`，第 5 行应打印 `0 4 0`；再执行 `trays[0][0] = 9` 后只应看到第 0 个托盘变化。"
+        ],
+        "citations": [
+          {
+            "path": "relay.py",
+            "line": 1,
+            "quote": "trays = [[0, 0]] * 3"
+          },
+          {
+            "path": "relay.py",
+            "line": 2,
+            "quote": "trays[1][0] = 7"
+          },
+          {
+            "path": "relay.py",
+            "line": 3,
+            "quote": "print(trays[0][0], trays[1][0], trays[2][0])"
+          },
+          {
+            "path": "relay.py",
+            "line": 4,
+            "quote": "trays[1] = [4, 5]"
+          },
+          {
+            "path": "relay.py",
+            "line": 5,
+            "quote": "print(trays[0][0], trays[1][0], trays[2][0])"
+          }
+        ],
+        "teaching": {
+          "summary": "`* 3` 复制的是外层列表里的三个引用，三个槽位共享同一个内层列表；第 4 行只替换了中间槽位的引用，没有替换左右槽位。",
+          "root_cause": "第 1 行构造时，内层 `[0, 0]` 只创建一次，`* 3` 让 `trays[0]`、`trays[1]`、`trays[2]` 都指向它。第 2 行通过 `trays[1][0]` 修改的是这个共享对象，因此三个位置读到的都是 7。",
+          "mechanism": "第 4 行 `trays[1] = [4, 5]` 是给外层列表的第 1 个槽位重新绑定一个新列表，属于槽位替换；`trays[0]` 和 `trays[2]` 仍绑定旧列表 `[7, 0]`，所以第 5 行打印 `7 4 7`。",
+          "example": "推演（未运行）：修复为 `trays = [[0, 0] for _ in range(3)]` 后，第 2 行只改第 1 个托盘，第 3 行预期 `0 7 0`；第 4 行替换中间托盘后，第 5 行预期 `0 4 0`。依据是列表推导式每次迭代都新建一个 `[0, 0]`。",
+          "alternatives": [
+            "若确实想让三个托盘初始内容相同但彼此独立，也可写 `trays = [list([0, 0]) for _ in range(3)]`，效果等价但更啰嗦。",
+            "若后续还要嵌套更深，`copy.deepcopy` 更稳妥；本例只有一层内层列表，列表推导式已足够。"
+          ],
+          "prevention": "需要独立可变子容器时，用列表推导式或 `copy.deepcopy` 逐个创建；不要用 `* n` 复制含可变元素的结构。检查时比较 `id(trays[i])` 是否互不相同。",
+          "uncertainty": "以上输出是按 Python 列表语义推演，当前未运行；若实际运行结果不同，请以同版本执行结果为准。"
+        },
+        "patches": [],
+        "case_suggestions": []
+      },
+      "usage": {
+        "prompt_tokens": 1233,
+        "completion_tokens": 1000,
+        "total_tokens": 2233
+      },
+      "model": "deepseek-flash"
+    },
+    {
+      "batch": "ablation-system-proxy",
+      "case": "roster-two-visits",
+      "arm": "off",
+      "knowledge_topics": [],
+      "status": "failed",
+      "failure_kind": "invalid-output",
+      "review": null,
+      "usage": {
+        "prompt_tokens": 1026,
+        "completion_tokens": 888,
+        "total_tokens": 1914
+      },
+      "model": "deepseek-flash"
+    },
+    {
+      "batch": "ablation-system-proxy",
+      "case": "roster-two-visits",
+      "arm": "on",
+      "knowledge_topics": [
+        "可变默认参数",
+        "print 分隔和结束",
+        "隐式返回 None"
+      ],
+      "status": "failed",
+      "failure_kind": "provider-connection",
+      "review": null
+    },
+    {
+      "batch": "ablation-system-proxy",
+      "case": "three-station-names",
+      "arm": "off",
+      "knowledge_topics": [],
+      "status": "accepted",
+      "review": {
+        "explanation": "第 2 行用 `line.split(' ')` 按单个空格切分，所以连续空白（两个空格、制表符）会产生空字符串元素，行首行尾的空白也会多出空项；第 3、4 行打印的“站名”因此包含空串。要按“任意连续空白算一个间隔、忽略首尾空白”的规则，应改用无参 `split()`。",
+        "hints": [
+          "先看第 2 行：`split(' ')` 只认单个空格，制表符不会被当分隔符，连续空格会切出空串。",
+          "把第 2 行改成 `parts = line.split()`，它按任意空白切分并自动丢弃首尾空白。",
+          "改完后用输入 `A  B\\tC` 复查：应打印 `3` 和 `A|B|C`；全空白输入应打印 `0` 和空行。"
+        ],
+        "citations": [
+          {
+            "path": "stations.py",
+            "line": 2,
+            "quote": "parts = line.split(' ')"
+          },
+          {
+            "path": "stations.py",
+            "line": 3,
+            "quote": "print(len(parts))"
+          },
+          {
+            "path": "stations.py",
+            "line": 4,
+            "quote": "print('|'.join(parts))"
+          }
+        ],
+        "teaching": {
+          "summary": "当前代码把“空白”窄化成单个空格，导致连续空白和制表符被当成内容的一部分。",
+          "root_cause": "`split(' ')` 显式指定分隔符为单个空格，Python 不会合并相邻分隔符，也不会把制表符视为分隔符，因此产生空字符串元素。",
+          "mechanism": "对输入 `A  B\\tC`（A、两个空格、B、一个制表符、C），`split(' ')` 得到 `['A', '', 'B\\tC']`，长度 3，但第三项含制表符；若行首行尾有空格还会多出空串。无参 `split()` 按任意连续空白切分并去掉首尾空白，得到 `['A', 'B', 'C']`。",
+          "example": "推演（未运行）：输入 `A  B\\tC` 时，现代码第 3 行打印 `3`，第 4 行打印 `A||B\\tC`；改为 `split()` 后应打印 `3` 和 `A|B|C`。全空白输入现代码会打印多个空项，改为 `split()` 后 `len` 为 0，`'|'.join([])` 为空串，即打印 `0` 和一个空行。",
+          "alternatives": [
+            "若必须保留制表符为分隔符但只按空格切，可用 `line.split()` 更简单；也可用 `re.split(r'\\s+', line.strip())`，但对空行需额外处理。"
+          ],
+          "prevention": "处理“空白分隔的单词”时优先用无参 `split()`；只有需要保留空字段（如 CSV）时才显式指定分隔符。",
+          "uncertainty": "未实际运行，以上为基于 Python `str.split` 语义的静态推演；若输入行可能为空字符串，`input()` 仍会读到空行，`split()` 返回 `[]`，行为一致。"
+        },
+        "patches": [],
+        "case_suggestions": []
+      },
+      "usage": {
+        "prompt_tokens": 926,
+        "completion_tokens": 762,
+        "total_tokens": 1688
+      },
+      "model": "deepseek-flash"
+    },
+    {
+      "batch": "ablation-system-proxy",
+      "case": "three-station-names",
+      "arm": "on",
+      "knowledge_topics": [
+        "split 显式分隔符",
+        "split 连续空白",
+        "expandtabs 列位置"
+      ],
+      "status": "accepted",
+      "review": {
+        "explanation": "第 2 行用显式分隔符 `' '` 调用 `split`，因此每个空格都会切出一段，连续空格和制表符不会被合并，行首行尾的空格还会产生空字段；而题目要求“任意连续空白只作一个间隔、忽略首尾空白”，应改用不带参数的 `split()`。",
+        "hints": [
+          "先看第 2 行：`line.split(' ')` 只按单个空格切，制表符 `\\t` 根本不算分隔符，会留在字段里。",
+          "最小修改：把第 2 行改成 `parts = line.split()`，这样连续空白合并、首尾空白跳过。",
+          "改完后用 `A  B\\tC` 复查：应打印 `3` 和 `A|B|C`；再用全空白行复查：应打印 `0` 和空行。"
+        ],
+        "citations": [
+          {
+            "path": "stations.py",
+            "line": 2,
+            "quote": "parts = line.split(' ')"
+          },
+          {
+            "path": "stations.py",
+            "line": 3,
+            "quote": "print(len(parts))"
+          },
+          {
+            "path": "stations.py",
+            "line": 4,
+            "quote": "print('|'.join(parts))"
+          }
+        ],
+        "teaching": {
+          "summary": "当前代码按单个空格切分，与“任意连续空白视为一个间隔”的需求不符；改成无参 `split()` 即可同时处理空格、制表符和首尾空白。",
+          "root_cause": "`str.split(' ')` 是显式分隔符模式：分隔符之间和末尾可以产生空字段，且制表符不是分隔符，所以 `A  B\\tC` 会被切成 `['A', '', 'B\\tC']`。",
+          "mechanism": "无参 `split()` 按任意空白字符（空格、制表符、换行等）切分，合并连续空白并丢弃首尾空白；全空白行切分后得到空列表 `[]`，`len` 为 0，`'|'.join([])` 为空字符串。",
+          "example": "推演（未运行）：输入 `A  B\\tC`，当前代码第 3 行打印 `3`、第 4 行打印 `A||B\\tC`；改为 `split()` 后应打印 `3` 和 `A|B|C`。全空白输入 `'   \\t '` 当前会打印多个空字段，改后应打印 `0` 和空行。",
+          "alternatives": [
+            "若必须只把空格和制表符当分隔符，可用 `re.split(r'[ \\t]+', line.strip())`，但需额外处理空行。",
+            "也可先 `line.strip()` 再 `split(' ')` 并过滤空串，但不如无参 `split()` 简洁。"
+          ],
+          "prevention": "需要“按空白分词”时优先用无参 `split()`；只有确实要保留空字段或按固定字符切分时才传显式分隔符。",
+          "uncertainty": "未实际运行，以上输出为按 Python `str.split` 规则推演；若站名本身可能含制表符以外的空白字符，无参 `split()` 同样会切开，需确认输入约定。"
+        },
+        "patches": [],
+        "case_suggestions": [
+          {
+            "name": "连续空白与制表符",
+            "stdin": [
+              "A  B\tC"
+            ],
+            "expected_stdout": "3\nA|B|C\n",
+            "reason": "需求规定任意连续空白只作一个间隔，故 A、B、C 三个站名，用 | 连接。"
+          },
+          {
+            "name": "全空白行",
+            "stdin": [
+              "   \t  "
+            ],
+            "expected_stdout": "0\n\n",
+            "reason": "需求规定首尾空白忽略，全空白行没有站名，故数量为 0，连接结果为空行。"
+          }
+        ]
+      },
+      "usage": {
+        "prompt_tokens": 1171,
+        "completion_tokens": 875,
+        "total_tokens": 2046
+      },
+      "model": "deepseek-flash"
+    },
+    {
+      "batch": "ablation-pending-system-proxy",
+      "case": "meter-two-reads",
+      "arm": "on",
+      "knowledge_topics": [
+        "迭代器耗尽",
+        "print 分隔和结束",
+        "int 基数解析"
+      ],
+      "status": "failed",
+      "failure_kind": "provider-connection",
+      "review": null
+    },
+    {
+      "batch": "ablation-pending-system-proxy",
+      "case": "roster-two-visits",
+      "arm": "on",
+      "knowledge_topics": [
+        "可变默认参数",
+        "print 分隔和结束",
+        "隐式返回 None"
+      ],
+      "status": "accepted",
+      "review": {
+        "explanation": "第 1 行的默认参数 `bag=[]` 在函数定义时只创建一次列表，所以第 5、6 行两次省略 bag 的调用共用同一个列表：第一次 append 后长度 1，第二次再 append 后长度 2，因此第二次打印更大。第 8 行显式传入 my_bag，登记在原册上，这是正确行为，改法要保留它。",
+        "hints": [
+          "先看第 1 行默认值：默认表达式只在 def 执行时求值一次，因此两次省略 bag 的调用拿到的是同一个列表对象。",
+          "最小改法：把默认值改为 None，在函数体内 `if bag is None: bag = []`，再 append 并返回长度；显式传入的 my_bag 分支不变。",
+          "复查：连续两次 `record('red')`、`record('blue')` 应分别返回 1、1；`my_bag=[]` 后 `record('gold', my_bag)` 返回 1 且 `len(my_bag)==1`。"
+        ],
+        "citations": [
+          {
+            "path": "roster.py",
+            "line": 1,
+            "quote": "def record(tag, bag=[]):"
+          },
+          {
+            "path": "roster.py",
+            "line": 2,
+            "quote": "    bag.append(tag)"
+          },
+          {
+            "path": "roster.py",
+            "line": 3,
+            "quote": "    return len(bag)"
+          },
+          {
+            "path": "roster.py",
+            "line": 5,
+            "quote": "print(record('red'))"
+          },
+          {
+            "path": "roster.py",
+            "line": 6,
+            "quote": "print(record('blue'))"
+          },
+          {
+            "path": "roster.py",
+            "line": 7,
+            "quote": "my_bag = []"
+          },
+          {
+            "path": "roster.py",
+            "line": 8,
+            "quote": "print(record('gold', my_bag), len(my_bag))"
+          }
+        ],
+        "teaching": {
+          "summary": "问题出在可变默认参数：省略 bag 的调用共享同一个默认列表，显式传入的调用则使用调用方自己的列表。",
+          "root_cause": "第 1 行 `bag=[]` 是默认表达式，在 def 执行时求值一次并绑定到函数对象上；之后每次省略 bag 都复用这个列表对象。",
+          "mechanism": "第 5 行 append('red') 后列表为 ['red']，返回 1；第 6 行对同一列表 append('blue') 后为 ['red','blue']，返回 2。第 8 行传入 my_bag，append 作用在 my_bag 上，返回 1，且 my_bag 长度变为 1。",
+          "example": "推演（未运行）：改后 `record('red')` 返回 1，`record('blue')` 返回 1，`my_bag=[]; record('gold', my_bag)` 返回 1 且 `len(my_bag)==1`。依据是 None 占位后每次缺省都新建列表，而显式实参直接使用传入对象。",
+          "alternatives": [
+            "若希望省略 bag 时返回累计总数而非每次新建，可保留共享列表但改名为全局登记册，并在文档中说明；这与当前需求“每次新建一册”不符，故不推荐。",
+            "也可用 `bag=None` 加 `bag = [] if bag is None else bag` 的单行写法，语义相同。"
+          ],
+          "prevention": "默认参数不要用可变对象（list、dict、set）；用 None 作哨兵，在函数体内创建新对象。",
+          "uncertainty": "当前未运行代码，以上为静态推演；实际输出需在同一版本下执行确认。"
+        },
+        "patches": [],
+        "case_suggestions": [
+          {
+            "name": "省略两次各自新建",
+            "stdin": [],
+            "expected_stdout": "1\n1\n",
+            "reason": "需求“每次省略报名册都应新建一册”，故两次省略调用长度都为 1。"
+          },
+          {
+            "name": "显式册子原地登记",
+            "stdin": [],
+            "expected_stdout": "1 1\n",
+            "reason": "需求“传入我自己的册子时仍要登记在原册上”，故返回 1 且 my_bag 长度为 1。"
+          }
+        ]
+      },
+      "usage": {
+        "prompt_tokens": 1314,
+        "completion_tokens": 1094,
+        "total_tokens": 2408
+      },
+      "model": "deepseek-flash"
+    }
+  ],
+  "practice": [
+    {
+      "case": "index-practice",
+      "status": 200,
+      "result": {
+        "id": "60f1e71f842f3c45a17ddf5e7f6b7a2b671140125972a3b5f6a4bc98899e53a0",
+        "topic": "index",
+        "label": "序列下标",
+        "prompt": "预测这段程序的输出。",
+        "code": "def mystery(seq):\n    result = []\n    for i in range(len(seq)):\n        if i % 2 == 0:\n            result.append(seq[i])\n    return result\n\nnums = [10, 20, 30, 40, 50, 60]\nprint(mystery(nums))",
+        "source": "model-executed",
+        "options": [
+          {
+            "id": "0",
+            "text": "[10, 30, 50]"
+          },
+          {
+            "id": "1",
+            "text": "[10, 30, 50, 60]"
+          },
+          {
+            "id": "2",
+            "text": "[20, 40, 60]"
+          }
+        ],
+        "available": true,
+        "first_attempt": null,
+        "attempt": {
+          "choice": "0",
+          "correct": true,
+          "correct_choice": "0",
+          "reason": "在受限解释器中实际运行，标准输出为 [10, 30, 50]。"
+        }
+      }
+    }
+  ],
+  "reservations": {
+    "ds": {
+      "attempted_requests": 49,
+      "reserved_upper_cny": 1.76865
+    },
+    "qwen": {
+      "attempted_requests": 4,
+      "reserved_upper_cny": 0.164
+    }
+  }
+}

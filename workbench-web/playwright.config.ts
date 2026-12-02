@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { randomUUID } from 'node:crypto'
 
-const port = 8766
+const port = Number(process.env.CODEMENTOR_E2E_PORT || 8766)
 const python = process.env.CODEMENTOR_TEST_PYTHON || 'python'
 const url = `http://127.0.0.1:${port}`
 export default defineConfig({

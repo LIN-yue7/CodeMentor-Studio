@@ -272,6 +272,24 @@ def _fills_return_contract(files, candidate, changed, patches):
     return False
 
 
+def check_confirmed_cases(snapshot, candidate):
+    """Recheck the proposed change against intact learner-provided expectations."""
+    from app.services.project_runs import run_project
+    execution = snapshot.get('execution_result') or {}
+    cases = execution.get('cases', [])
+    if not cases or any(c.get('expected_stdout_truncated') or c.get('stdin_truncated') for c in cases):
+        return None
+    suite = [{k:c[k] for k in ('name','stdin','expected_stdout')} for c in cases]
+    result = run_project(candidate, snapshot['entry'], [], suite)
+    summary = [{'name':row['name'], 'before':old['status'], 'after':row['status'],
+                'expected':row['expected_stdout'], 'actual':row['actual_stdout'][:180]} for old,row in zip(cases,result['cases'])]
+    regression = any(c['before']=='passed' and c['after']=='failed' for c in summary)
+    complete = result['totals']['passed'] == len(suite)
+    return {'status':'withheld' if regression else 'sampled' if complete else 'review-required',
+            'reason':'confirmed-case-regression' if regression else 'confirmed-cases-pass' if complete else 'confirmed-cases-incomplete',
+            'totals':result['totals'],'case_results':summary}
+
+
 def check_patch(snapshot, patches, fact):
     """Screen contradictions and compare bounded observations; never prove equivalence."""
     def result(status, reason, **evidence):
@@ -298,6 +316,10 @@ def check_patch(snapshot, patches, fact):
     preservation = _preservation_check(files, candidate, changed, patches)
     if preservation:
         return preservation
+    if snapshot.get('coach_version') == 'r10':
+        checked = check_confirmed_cases(snapshot, candidate)
+        if checked:
+            return checked
     if _fills_return_contract(files, candidate, changed, patches):
         return result('unknown', 'return-contract-unconfirmed')
     if fact and fact[0] == 'shadowed-sum' and entry in changed:

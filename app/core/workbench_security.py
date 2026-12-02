@@ -4,6 +4,7 @@
 import hashlib
 import hmac
 import os
+import re
 import secrets
 import time
 
@@ -78,8 +79,11 @@ class RequestBoundary:
             await JSONResponse({"detail": "跨站请求已拦截。"}, 403)(scope, receive, send_api)
             return
 
+        vision_route = scope['path'] == '/api/v2/multimodal/analyze' or re.fullmatch(
+            r'/api/projects/[0-9a-fA-F-]{36}/vision', scope['path'])
+        body_limit = 2 * 1024 * 1024 if vision_route else MAX_BODY_BYTES
         content_length = request.headers.get("content-length", "")
-        if content_length.isdecimal() and int(content_length) > MAX_BODY_BYTES:
+        if content_length.isdecimal() and int(content_length) > body_limit:
             await self._reject_size(scope, receive, send_api)
             return
         body = bytearray()
@@ -87,7 +91,7 @@ class RequestBoundary:
             message = await receive()
             if message["type"] == "http.disconnect":
                 return
-            if len(body) + len(message.get("body", b"")) > MAX_BODY_BYTES:
+            if len(body) + len(message.get("body", b"")) > body_limit:
                 await self._reject_size(scope, receive, send_api)
                 return
             body.extend(message.get("body", b""))

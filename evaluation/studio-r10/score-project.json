@@ -1,0 +1,15 @@
+{
+  "name": "成绩记录与缺交",
+  "entry": "main.py",
+  "active": "main.py",
+  "tabs": [
+    "main.py",
+    "report.py",
+    "rules.py"
+  ],
+  "files": {
+    "main.py": "from report import displayed\n\nscore = int(input())\nprint(displayed(score))\n",
+    "report.py": "from rules import provided\n\ndef displayed(score):\n    if provided(score):\n        return score\n    return 8\n",
+    "rules.py": "def provided(value):\n    return bool(value)\n"
+  }
+}

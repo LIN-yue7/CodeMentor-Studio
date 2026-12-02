@@ -681,6 +681,12 @@ class ClassifierSettings(BaseModel):
         return path if path.is_absolute() else PROJECT_ROOT / path
 
 
+class VisionSettings(BaseModel):
+    model: str = ""
+    base_url: str = ""
+    api_key: SecretStr = SecretStr("")
+
+
 class Settings(BaseSettings):
     """全局配置根对象。"""
 
@@ -694,6 +700,7 @@ class Settings(BaseSettings):
 
     app: AppSettings = Field(default_factory=AppSettings)
     database: DatabaseSettings = Field(default_factory=DatabaseSettings)
+    vision_llm: VisionSettings = Field(default_factory=VisionSettings)
     llm: LLMSettings = Field(default_factory=LLMSettings)
     security: SecuritySettings = Field(default_factory=SecuritySettings)
     tracing: TracingSettings = Field(default_factory=TracingSettings)

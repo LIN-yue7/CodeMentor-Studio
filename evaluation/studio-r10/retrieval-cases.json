@@ -1,0 +1,65 @@
+[
+  [
+    "折扣的实际定义",
+    {
+      "main.py": "from cart import charge\nprint(charge(8))",
+      "cart.py": "from prices import sale as rate\ndef charge(n):\n    return rate(n)",
+      "prices.py": "def sale(n):\n    return n*0.8",
+      "old.py": "def sale(n):\n    return n"
+    },
+    "prices.py",
+    "old.py"
+  ],
+  [
+    "二层模块别名",
+    {
+      "main.py": "import account as a\nprint(a.label(3))",
+      "account.py": "import labels as lib\ndef label(n):\n    return lib.make(n)",
+      "labels.py": "def make(n):\n    return n+1",
+      "unused.py": "def make(n):\n    return n"
+    },
+    "labels.py",
+    "unused.py"
+  ],
+  [
+    "单跳函数",
+    {
+      "main.py": "from counts import plus\nprint(plus(2))",
+      "counts.py": "def plus(n):\n    return n+1",
+      "other.py": "def plus(x):\n    return 0"
+    },
+    "counts.py",
+    "other.py"
+  ],
+  [
+    "间接包内相对导入",
+    {
+      "main.py": "from pkg.maths import area\nprint(area(5))",
+      "pkg/maths.py": "from .shape import square\ndef area(n):\n    return square(n)",
+      "pkg/shape.py": "def square(n):\n    return n*n",
+      "shape.py": "def square(n):\n    return n"
+    },
+    "pkg/shape.py",
+    "shape.py"
+  ],
+  [
+    "不展开无关函数",
+    {
+      "main.py": "from badges import badge\nprint(badge(0))",
+      "badges.py": "from rules import active\nfrom other import spare\ndef badge(n):\n    return active(n)\ndef unused(n):\n    return spare(n)",
+      "rules.py": "def active(n):\n    return n is not None",
+      "other.py": "def spare(n):\n    return n"
+    },
+    "rules.py",
+    "other.py"
+  ],
+  [
+    "单文件内函数",
+    {
+      "main.py": "def sign(x):\n    return x>0\nprint(sign(2))",
+      "decoy.py": "def sign(x):\n    return False"
+    },
+    "main.py",
+    "decoy.py"
+  ]
+]

@@ -1,0 +1,20 @@
+services:
+  - type: web
+    name: codementor-studio-r11
+    runtime: docker
+    plan: free
+    branch: national-r11
+    dockerfilePath: ./Dockerfile
+    autoDeployTrigger: off
+    healthCheckPath: /api/health
+    envVars:
+      - key: PORT
+        value: "8780"
+      - key: CODEMENTOR_AI_MODE
+        value: local
+      - key: CODEMENTOR_SESSION_SECRET
+        generateValue: true
+      - key: DATABASE__SQLITE_PATH
+        value: /studio/data/studio.db
+      - key: FORWARDED_ALLOW_IPS
+        value: "*"
