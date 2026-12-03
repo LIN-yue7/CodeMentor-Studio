@@ -1,4 +1,4 @@
-param([string]$Python = 'python')
+param([string]$Python = 'python', [switch]$UsePrebuilt)
 $ErrorActionPreference = 'Stop'
 $repo = Split-Path $PSScriptRoot -Parent
 Push-Location $repo
@@ -9,10 +9,15 @@ try {
     }
     & ./.venv/Scripts/python.exe -m pip install -r requirements-lock.txt
     if ($LASTEXITCODE -ne 0) { throw 'Python dependency installation failed.' }
-    & npm.cmd --prefix workbench-web ci
-    if ($LASTEXITCODE -ne 0) { throw 'Frontend dependency installation failed.' }
-    & npm.cmd --prefix workbench-web run build
-    if ($LASTEXITCODE -ne 0) { throw 'Frontend build failed.' }
+    if (-not $UsePrebuilt -or -not (Test-Path -LiteralPath 'workbench-web/dist/index.html')) {
+        if (-not (Get-Command npm.cmd -ErrorAction SilentlyContinue)) {
+            throw 'Install Node.js 22.12 or later to build the frontend, or use the release ZIP with the prebuilt frontend.'
+        }
+        & npm.cmd --prefix workbench-web ci
+        if ($LASTEXITCODE -ne 0) { throw 'Frontend dependency installation failed.' }
+        & npm.cmd --prefix workbench-web run build
+        if ($LASTEXITCODE -ne 0) { throw 'Frontend build failed.' }
+    }
     if (-not (Test-Path -LiteralPath '.env')) {
         $bytes = New-Object byte[] 32
         $generator = [System.Security.Cryptography.RandomNumberGenerator]::Create()

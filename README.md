@@ -2,7 +2,7 @@
 
 CodeMentor Studio 是面向编程学习者的 AI 编程学习工作台。打开首页即可编辑 `main.py`。从一段代码开始，可以逐步增加文件、运行入口、输入和预期输出，再结合源码、实际轨迹及模型讲解检查修改。
 
-[直接打开国赛在线体验](https://lin-yue7.github.io/CodeMentor-Studio/)
+[直接打开国赛在线体验](https://lin-yue7.github.io/CodeMentor-Studio/) · [下载源码、技术报告、演示视频和截图](https://github.com/LIN-yue7/CodeMentor-Studio/releases/tag/r11-national)
 
 ## 参赛团队
 
@@ -22,14 +22,7 @@ CodeMentor Studio 是面向编程学习者的 AI 编程学习工作台。打开�
 
 ## 本地安装与一键启动
 
-使用 Windows、Python 3.11 和 Node.js 22.12 或更高版本。在仓库根目录执行以下命令，安装锁定依赖并构建前端。
-
-```powershell
-py -3.11 -m venv .venv
-powershell -NoProfile -ExecutionPolicy Bypass -File tools/prepare_studio.ps1
-.\Start-Studio.cmd
-```
-
+Windows 安装 Python 3.11 并启用安装器的 py 启动器后，双击 **Start-Studio.cmd**。首次启动会创建独立虚拟环境、安装依赖，启动后自动打开浏览器。首次安装需联网。ZIP 交付包随附前端构建产物。直接从 GitHub 下载源码时，还需安装 Node.js 22.12 或更高版本，启动脚本会自动构建缺少的前端。以后仍通过同一个文件启动。
 打开 http://127.0.0.1:8780/ 。直接输入代码或粘贴多行文本。编辑、检查 Python 语法、受限执行和指定用例比较均可在本机进行。项目草稿可导出备份。
 
 ## 第一次验证自己的代码

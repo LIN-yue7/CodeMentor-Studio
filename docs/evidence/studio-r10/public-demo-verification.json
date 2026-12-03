@@ -1,0 +1,11 @@
+{
+  "url": "https://lin-yue7.github.io/CodeMentor-Studio/?revision=1796261342",
+  "checks": [
+    "zero-input-fails-with-eight",
+    "edited-zero-input-passes",
+    "json-library-and-two-receipts",
+    "mobile-runtime-error-no-overflow",
+    "client-retrieval-runtime-indexerror-linked-source"
+  ],
+  "verified": "2026-12-03T01:29:13.813Z"
+}
