@@ -2,13 +2,15 @@
 
 CodeMentor Studio 是面向编程学习者的 AI 编程学习工作台。打开首页即可编辑 `main.py`。从一段代码开始，可以逐步增加文件、运行入口、输入和预期输出，再结合源码、实际轨迹及模型讲解检查修改。
 
+[直接打开国赛在线体验](https://lin-yue7.github.io/CodeMentor-Studio/)
+
 ## 参赛团队
 
 2026 年第九届传智杯 AI WEB 网页开发挑战赛全国总决赛。商丘师范学院 TU0（42357）。团队成员为耿明杰、高鸿飞、赵一昂，指导教师为郭梦利。团队信息沿用本项目省赛公开记录。
 
 ## 在线体验
 
-[打开可交互的国赛体验页](https://lin-yue7.github.io/CodeMentor-Studio/)。页面在访问者的浏览器中运行 CPython，可修改源码、输入和预期后复跑，并查阅固定任务的真实模型回执。实时导师、图像上传、持久项目记录和完整学习工作流使用下方完整服务。
+[打开可交互的国赛体验页](https://lin-yue7.github.io/CodeMentor-Studio/)。页面在访问者的浏览器中运行 CPython，可修改源码、输入和预期后复跑，按自己的代码、问题和真实异常从 160 张教学卡中检索参考依据，并查阅固定任务的真实模型回执。实时导师、图像上传、持久项目记录和完整学习工作流使用下方完整服务。
 
 静态体验源码为 workbench-web/src/reviewer.tsx。运行 npm --prefix workbench-web run build:review，可重建独立页面。站点的评测记录来自 docs/evidence/studio-r10/r11-acceptance.json。
 
